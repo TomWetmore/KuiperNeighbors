@@ -107,7 +107,7 @@ func testMain() {
 	// Run the new brute force function.
 //	print("===================================================")
 //	print("\(logTime()): NEW NEW FIND BRUTE FORCE NEAREST NEIGHBORS AND DISTANCES.")
-//	let bfnResults = bruteForceKNearestNeighbors(objects: bodies, k: 6)
+//	let bfnResults = bruteForceKNearestNeighbors(objects: bodies, k: 2)
 //	print("\(logTime()): Finished the new brute force works.")
 
 	// Find nearest neighbors using nearestNeighbor(point:) and check that it is itself.
@@ -148,8 +148,8 @@ func testMain() {
 	(mean, median) = meanAndMedian(numbers: firstDistances)
 	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
 
-	// Find the two nearest neighbors to each AstroBody by point and check that the first is themselves and the second
-	// matches brute force.
+	// Find the two nearest neighbors to each AstroBody by point and check that the first is itself
+    // and the second matches brute force.
 	print("===================================================")
 	print("\(logTime()): CHECKING NEAREST TWO NEIGHBORS BY POINT.")
 	visits = 0

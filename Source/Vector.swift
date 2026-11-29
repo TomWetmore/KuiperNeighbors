@@ -2,15 +2,14 @@
 //  Vector.swift
 //  AstronomyKit
 //
-//  Created by Thomas Wetmore on 8/21/2014.
-//  Last changed on 3/6/2022.
-//  Copyright (c) 2014-2022 DeadEnds Software. All rights reserved.
+//  Created by Thomas Wetmore on 21 August 2014.
+//  Last changed on 28 November 2026.
 //
 
 import Darwin // sqrt.
 
-// Instances are Cartesian vectors.
-//--------------------------------------------------------------------------------------------------
+/// Instances are Cartesian vectors.
+///
 public struct Vector : CustomStringConvertible {
 
     // Stored Instance Properties:

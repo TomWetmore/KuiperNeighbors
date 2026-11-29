@@ -62,8 +62,8 @@
             filePath = "Source/KD3Tree.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "491"
-            endingLineNumber = "491"
+            startingLineNumber = "514"
+            endingLineNumber = "514"
             landmarkName = "nearestNeighborTrace(points:nearVisits:farVisits:)"
             landmarkType = "7">
          </BreakpointContent>
@@ -78,8 +78,8 @@
             filePath = "Source/KD3Tree.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "495"
-            endingLineNumber = "495"
+            startingLineNumber = "518"
+            endingLineNumber = "518"
             landmarkName = "nearestNeighborTrace(points:nearVisits:farVisits:)"
             landmarkType = "7">
          </BreakpointContent>
@@ -94,8 +94,8 @@
             filePath = "Source/KD3Tree.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "519"
-            endingLineNumber = "519"
+            startingLineNumber = "542"
+            endingLineNumber = "542"
             landmarkName = "nearestNeighborTrace(point:node:near:nearDist:trace:)"
             landmarkType = "7">
          </BreakpointContent>

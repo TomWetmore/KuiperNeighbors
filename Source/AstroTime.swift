@@ -2,18 +2,16 @@
 //  AstroTime.swift
 //  AstronomyKit
 //
-//  Created by Thomas Wetmore on 8/25/2014.
-//  Last changed on 3/30/2022.
-//  Copyright (c) 2014-2022 DeadEnds Software. All rights reserved.
+//  Created by Thomas Wetmore on 25 August 2014.
+//  Last changed on 28 November 2026.
 //
 
 import Foundation
 
-// AstroTime values are dates and times used in astronomical computation.
-//--------------------------------------------------------------------------------------------------
+/// Dates and times used in astronomical computation.
+///
 public struct AstroTime : CustomStringConvertible, Comparable {
 
-    // MARK: Stored Instance Properties
     public let year: Int
     public let month: Int
     public let day: Int
@@ -21,16 +19,16 @@ public struct AstroTime : CustomStringConvertible, Comparable {
     public let minute: Int
     public let second: Double
 
-    // MARK: Computed Instance Properties
-    // Return string representation of this AstroTime.
+    /// String description of this AstroTime.
     public var description: String {
         return "\(AstroTime.monthAbbrevs[month-1]) \(day), \(year) \(hour):\(minute):\(second.format(0))"
     }
 
-    // MARK: Type Methods
-    // Return valid AstroTime or nil. Use this method when argument checking is required.
-    public static func validTime (year: Int, month: Int, day: Int, hour: Int, minute: Int,
-                                  second: Double) -> AstroTime? {
+    /// Return valid AstroTime or nil. Use when argument checking is required.
+    ///
+    public static func validTime(year: Int, month: Int, day: Int, hour: Int = 0,
+                                 minute: Int = 0, second: Double = 0.0) -> AstroTime? {
+
         if month < 1 || month > 12 || year < 500 || year > 5000 || day < 1 || day > 31 {
             return nil
         }
@@ -41,22 +39,29 @@ public struct AstroTime : CustomStringConvertible, Comparable {
                          second: second)
     }
 
-    // Return valid AstroTime or nil. Use this method when argument checking is required.
-    public static func validTime (year: Int, month: String, day: Int) -> AstroTime? {
+    /// Return valid AstroTime or nil. Use when argument checking is required.
+    ///
+    public static func validTime(year: Int, month: String, day: Int, hour: Int = 0,
+                                  minute: Int = 0, second: Double = 0.0) -> AstroTime? {
+
         if year < 500 || year > 5000 || day < 1 || day > 31 {
             return nil
         }
-        if let monthIndex = monthMap[month] {
-            return AstroTime(year: year, month: monthIndex, day: day)
+        if hour < 0 || hour > 24 || minute < 0 || minute > 60 || second < 0.0 || second > 60.0 {
+            return nil
         }
-        else {
+        if let monthIndex = monthMap[month] {
+            return AstroTime(year: year, month: monthIndex, day: day, hour: hour, minute: minute,
+                             second: second)
+        } else {
             return nil
         }
     }
 
-    // MARK: Initializers
-    // Init AstroTime with all components. Assumes valid arguments.
-    public init (year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Double) {
+    /// Create an AstroTime with all components. Assumes valid arguments.
+    ///
+    public init (year: Int, month: Int, day: Int, hour: Int = 0, minute: Int = 0,
+                 second: Double = 0.0) {
         self.year = year
         self.month = month
         self.day = day
@@ -66,9 +71,10 @@ public struct AstroTime : CustomStringConvertible, Comparable {
     }
 
     // Init AstroTime from date information. Assumes valid arguments.
-    public init (year: Int, month: Int, day: Int) {
-        self.init(year: year, month: month, day: day, hour: 0, minute: 0, second: 0.0)
-    }
+//    public init (year: Int, month: Int, day: Int, hour: Int = 0, minute: Int = 0,
+//                 second: Double = 0.0) {
+//        self.init(year: year, month: month, day: day, hour: hour, minute: minute, second: second)
+//    }
 
     // Init AstroTime from year, month string and day. Assumes valid arguments.
     public init (year: Int, month: String, day: Int) {

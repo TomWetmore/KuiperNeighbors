@@ -19,7 +19,6 @@
 		26837DF02D4498A600742A6E /* BruteForce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26837DEF2D4498A600742A6E /* BruteForce.swift */; };
 		268B14592D380D0F0095EA8F /* Notes.md in Resources */ = {isa = PBXBuildFile; fileRef = 268B14582D380CF50095EA8F /* Notes.md */; };
 		268B145D2D380E8E0095EA8F /* distant01152025.txt in Resources */ = {isa = PBXBuildFile; fileRef = 268B145C2D380E750095EA8F /* distant01152025.txt */; };
-		26A6B2C32D64D3A900AAE136 /* OtherQueues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26837DF12D455D6000742A6E /* OtherQueues.swift */; };
 		26A6B2C42D674AB200AAE136 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26837DED2D3DD1AF00742A6E /* Support.swift */; };
 /* End PBXBuildFile section */
 
@@ -53,7 +52,6 @@
 		2681358730B75E6400C9468D /* KD3TreeOutline.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = KD3TreeOutline.txt; sourceTree = "<group>"; };
 		26837DED2D3DD1AF00742A6E /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
 		26837DEF2D4498A600742A6E /* BruteForce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BruteForce.swift; sourceTree = "<group>"; };
-		26837DF12D455D6000742A6E /* OtherQueues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherQueues.swift; sourceTree = "<group>"; };
 		268B14582D380CF50095EA8F /* Notes.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Notes.md; sourceTree = "<group>"; };
 		268B145A2D380D800095EA8F /* Format.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Format.txt; sourceTree = "<group>"; };
 		268B145C2D380E750095EA8F /* distant01152025.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant01152025.txt; sourceTree = "<group>"; };
@@ -102,7 +100,6 @@
 				2618ECAD19A6DF1E00F66700 /* Matrix.swift */,
 				26837DED2D3DD1AF00742A6E /* Support.swift */,
 				26837DEF2D4498A600742A6E /* BruteForce.swift */,
-				26837DF12D455D6000742A6E /* OtherQueues.swift */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -210,7 +207,6 @@
 				2618ECA319A6670300F66700 /* main.swift in Sources */,
 				2618ECB619AB54DA00F66700 /* AstroTime.swift in Sources */,
 				2618ECB219AAF6D800F66700 /* MPCBodies.swift in Sources */,
-				26A6B2C32D64D3A900AAE136 /* OtherQueues.swift in Sources */,
 				2618ECAC19A66CE500F66700 /* Vector.swift in Sources */,
 				26460A4419BD4C57004DD75D /* KD3Tree.swift in Sources */,
 				2618ECB419AAFB8E00F66700 /* AstroLibrary.swift in Sources */,
