@@ -3,53 +3,52 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 28 November 2026.
+//  Last changed on 29 November 2026.
 //
 
 import Darwin // sqrt.
 
-/// Instances are Cartesian vectors.
+/// Instances represent Cartesian vectors.
 ///
 public struct Vector : CustomStringConvertible {
 
-    // Stored Instance Properties:
     public let x: Double // x coordinate
     public let y: Double // y coordinate
     public let z: Double // z coordinate
 
-    // Computed Instance Properties:
-    // Scalar square of Vector.
+    /// Scalar square of Vector.
     public var square: Double {
         x*x + y*y + z*z
     }
 
-    // Length of the Vector.
+    /// Length of Vector.
     public var length: Double {
         sqrt(square)
     }
 
-    // Description of Vector.
+    /// Description of Vector.
     public var description: String {
         "(\(x.format(2)), \(y.format(2)), \(z.format(2)))"
     }
 
-    // Initializers.
-    // Initializer that requires all labels.
+    /// Create a Vector using labels.
+    ///
     public init(x: Double, y: Double, z: Double) {
         self.x = x
         self.y = y
         self.z = z
     }
 
-    // Initializer that uses no labels.
+    /// Create a Vector not using labels.
+    ///
     public init(_ x: Double, _ y: Double, _ z: Double) {
         self.x = x
         self.y = y
         self.z = z
     }
 
-    // Subscripts.
-    // Define the [0], [1] and [2] subscripts to return x, y and z coordinates.
+    /// Define the [0], [1] and [2] subscripts to return x, y and z coordinates.
+    ///
     subscript (index: Int) -> Double {
         if index < 0 || index >= 3 {
             fatalError("vector index out of bounds: [\(index)]")
@@ -73,7 +72,7 @@ public struct Vector : CustomStringConvertible {
     public static let k = Vector(x: 0, y: 0, z: 1)
 
     /// Zero vector.
-    public static let zero = Vector(x: 0, y: 0, z: 0)  // zero vector
+    public static let zero = Vector(x: 0, y: 0, z: 0)
 }
 
 /// Vector addition.
@@ -102,16 +101,22 @@ public func cross (_ lhs: Vector, _ rhs: Vector) -> Vector {
 /// Vector scalar multiplication, vector*double and double*vector.
 ///
 public func * (vector: Vector, scalar: Double) -> Vector {
+
     Vector(x: vector.x*scalar, y: vector.y*scalar, z: vector.z*scalar)
 }
+
 public func * (scalar: Double, vector: Vector) -> Vector {
+
     Vector(x: vector.x*scalar, y: vector.y*scalar, z: vector.z*scalar)
 }
 
 /// Vector scalar division, vector/double and double/vector.
+///
 public func / (vector: Vector, scalar: Double) -> Vector {
+
     Vector(x: vector.x/scalar, y: vector.y/scalar, z: vector.z/scalar)
 }
 public func / (scalar: Double, vector: Vector) -> Vector {
+
     Vector(x: vector.x/scalar, y: vector.y/scalar, z: vector.z/scalar)
 }
