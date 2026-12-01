@@ -72,7 +72,6 @@
 			isa = PBXGroup;
 			children = (
 				266113D32D54685000B592F1 /* readme.md */,
-				266113D22D544F5700B592F1 /* Documentation */,
 				2618ECA119A6670300F66700 /* Source */,
 				262E5779285E164800E13E5E /* Resources */,
 				2618ECA019A6670300F66700 /* Products */,
@@ -117,13 +116,6 @@
 				268B14582D380CF50095EA8F /* Notes.md */,
 			);
 			path = Resources;
-			sourceTree = "<group>";
-		};
-		266113D22D544F5700B592F1 /* Documentation */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Documentation;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
