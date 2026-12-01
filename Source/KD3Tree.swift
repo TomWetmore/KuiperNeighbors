@@ -2,7 +2,7 @@
 //  KD3Tree.swift
 //
 //  Created by Thomas Wetmore on 7 September 2014.
-//  Last changed on 28 November 2026.
+//  Last changed on 30 November 2026.
 //
 /// This file implements KD3Tree, a three-dimensional KD tree that organizes Objects in 3-space.
 /// A KD3Tree partitions space by cycling through three dimensions. This allows efficient nearest-
@@ -40,7 +40,7 @@ typealias Point = Vector
 
 /// Protocol implemented by KD3Node Object.
 ///
-public protocol Positioned {
+public protocol Positioned: Identifiable {
 
     var name: String { get }  // Name of object.
     var position: Vector { get }  // Position of object.
@@ -48,15 +48,20 @@ public protocol Positioned {
 
 /// Node in a KD3Tree.
 ///
-private class KD3Node<Object: Positioned> : CustomStringConvertible {
+private class KD3Node<Object: Positioned> : CustomStringConvertible where Object.ID == Int {
 
 	let object: Object // Object this node holds.
     let axis: Int // Axis that splits this node's children.
     var left: KD3Node?  // Left child.
     var right: KD3Node? // Right child.
+    var id: Int { object.id }  // Id of this node.
     var name: String { object.name } // Name of this node.
     var position: Point { object.position } // Position of this node.
-    var description: String { "\(axis): \(name): \(position)" } // Description of this node.
+
+    /// Description of this KD3Node.
+    var description: String {
+        "\(axis): \(name): \(id) \(position)"
+    }
 
     /// Create a KD3Node with an Object and axis.
     init(axis: Int, object: Object) {
@@ -104,13 +109,13 @@ private class KD3Node<Object: Positioned> : CustomStringConvertible {
 
 /// Cartesian KD3Tree binary search trees.
 ///
-public class KD3Tree<Object: Positioned> : CustomStringConvertible {
+public class KD3Tree<Object: Positioned> : CustomStringConvertible where Object.ID == Int {
 
 	private var root: KD3Node<Object>? // Root of tree.
-	private(set) var visits = 0 // Number of nodes visited by the last tree search.
-	private(set) var nearVisits = 0 // Number of near side visits. For testing and debugging.
-	private(set) var farVisits = 0  // Number of far side visits. For testing and debugging.
-	//private(set) var trace = ""  // Latest search trace. For testing and debugging.
+	private(set) var visits = 0 // Number of nodes visited by the last tree operation.
+	private(set) var nearVisits = 0 // Number of near side visits.
+	private(set) var farVisits = 0  // Number of far side visits.
+	//private(set) var trace = ""  // Latest search trace.
 
     /// Description of this KD3Tree.
 	public var description: String {
@@ -334,7 +339,7 @@ extension KD3Tree {
 		let axis = node.axis
 
 		let distance = (object.position - node.position).length
-		if node.object.name != object.name && distance < nearDistance {
+		if node.object.id != object.id && distance < nearDistance {
 			nearDistance = distance
 			near = node
 		}

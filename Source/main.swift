@@ -15,9 +15,9 @@ let buildBalancedTree = true
 let buildUnbalancedTree = true
 let useBalancedTree = true
 let useUnbalancedTree = false
-let showBalancedTree = false
-let showUnbalancedTree = false
-let showObjectsAndPositions = false
+let showBalancedTree = true
+let showUnbalancedTree = true
+let showObjectsAndPositions = true
 let showBruteForceDistances = false
 let runUnitTests = false
 let showNearestDistances = false
@@ -28,11 +28,11 @@ let showEccentricAnomalyCount = false
 let mainAsteroidBelt = false
 let nearestNeighborCheck = true
 let secondNearestNeighborCheck = true
-let differentNearestNeighborCheck = true
+let differentNearestNeighborCheck = true // NOT USED ANYMORE; NEEDS RESOLUTION.
 let findNumberOfPairs = true
 let compareNearestNeighborMethods = true
-let useRandomFilter = false
-let randomFilterFraction = 0.01
+let useRandomFilter = true
+let randomFilterFraction = 0.06
 let showTreeDensities = false
 let treeSearchTracing = false
 let keplerComplain = true
@@ -42,14 +42,13 @@ let checkNearestByObjects = true
 let checkTwoNearestByPoints = true
 let checkTwoNearestByObjects = true
 let runDevelopmentTestsFlag = false
-let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant25112026.txt"
+let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant12302020.txt"
 
-testMain() // According to ChatGPT, I really shouldn't have to explicitly call the main function like this.
+testMain() // According to ChatGPT, I don't have to call a main function like this.
 func main() {
 
 	let time = AstroTime.now()
 	let bodies = getAstroBodiesFromMPCFile(path, time: time)
-	//let bodies =  getMPCBodiesFrom(path: path)
 	let tree = createBalancedTree(bodies)
 	var visits = 0
 	let (neighbors, distances) = tree!.nearestNeighbors(objects: bodies, visits: &visits)
@@ -64,11 +63,14 @@ func testMain() {
     print("================================================")
     printWithLog("STARTING ORIGINAL MAIN PROGRAM")
 
-	// Use the current time as the epoch for orbital calculatiions.
+	// Use the current time as the epoch for orbital calculations.
 	let time: AstroTime = AstroTime.now()
 
-	// Run various tests if requested (left over from development).
-	if runDevelopmentTestsFlag { runDevelopmentTests() }
+	// Run various tests left over from development.
+	if runDevelopmentTestsFlag {
+        runDevelopmentTests()
+        exit(0)
+    }
 
 	// getAstroBodies gets the Array of AstroBodies from the MPC text file.
 	var bodies = getAstroBodiesFromMPCFile(path, time: time)
@@ -331,7 +333,7 @@ func randomFilter(fraction: Double) -> Bool {
 fileprivate func showObjects(_ time: AstroTime, _ bodies: [AstroBody]) {
 	print("\n\(logTime()): Bodies processed with positions and distances at time \(time):")
 	for body in bodies {
-		print("\(logTime()): \(body.name) at \(body.position), distance \(body.position.length.format(2))",
+        print("\(logTime()): \(body.id) \(body.name) at \(body.position), distance \(body.position.length.format(2))",
 			  terminator:"")
 		print(", semimajor axis \(body.semimajorAxis.format(2))")
 	}

@@ -3,14 +3,16 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 24 November 2026.
+//  Last changed on 30 November 2026.
 //
 
 import Foundation
 
-/// Extend Double with a method to format a number to a given number of decimal digits.
 extension Double {
+
+    /// Format a Double to a give number of decimal digits.
     func format(_ digits: Int) -> String {
+
         String(format: "%.\(digits)f", self)
     }
 }
@@ -50,18 +52,22 @@ let massOfSun =     1.98855e30 // kilograms
 let massOfEarth =   5.97219e24 // kilograms
 let massOfNeptune = 1.0242e26  // kilograms
 
-// Convert degrees to radians.
+/// Convert degrees to radians.
+///
 func degreesToRadians (_ degrees: Double) -> Double {
     
     degrees*piDividedBy180
 }
 
-// Convert radians to degrees.
+/// Convert radians to degrees.
+///
 func radiansToDegrees (radians: Double) -> Double {
+
     radians/piDividedBy180
 }
 
-// Formatted time for labelling logs.
+/// Formatted time for labelling logs.
+///
 func logTime() -> String {
 
     let d = Date()

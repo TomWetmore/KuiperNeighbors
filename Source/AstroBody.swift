@@ -15,6 +15,8 @@ let hgc_year_au = heliocentricGravitationalConstant*pow(secondsPerYear, 2.0)/pow
 ///
 public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
 
+    public private(set) var id: Int
+
     // Intrisic properties.
     public private(set) var name: String             // Name of body. Must be unique.
     public private(set) var mass = 0.0               // Mass of body in kilograms, if used.
@@ -78,6 +80,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 
         var buffer: String = ""
         buffer += "\(name)"
+        buffer += " (\(id))"
         buffer += " smax:\(semimajorAxis.format(3))"
         buffer += " eccn:\(eccentricity.format(3))"
         buffer += " incl:\(inclination.format(3))"
@@ -89,6 +92,8 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
     /// Init AstroBody with intrinsic properties.
     ///
     init (name: String, mass: Double, radius: Double) {
+
+        self.id = AstroBody.nextID
         self.name = name
         self.mass = mass
         self.radius = radius
@@ -118,75 +123,10 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 		self.trueAnomalyAtEpoch = trueAnomalyAtEpoch
 	}
 
-    /// Set the orbital elements of this AstroBody from its position and velocity in AU and AU/year.
-    /// TODO: THIS METHOD HASN'T BEEN NEEDED SO HASN'T BEEN TESTED. USE WITH CAUTION.
-    ///
-    mutating func setElements(primaryMass: Double,
-                               g: Double,
-                               primaryPosition: Vector,
-                               primaryVelocity: Vector) {
-
-        // Get the position and velocity of this AstroObject relative to its primary.
-        let position = self.position - primaryPosition
-        let velocity = self.velocity - primaryVelocity
-        let radius = position.length  // Distance from sun.
-        let velocitySquared = velocity.square
-
-        // Get the angular momentum, perpendicular to orbital plane.
-        let angularMomentum = cross(position, velocity)
-
-        // Get the ascending node, the intersection of the orbital planes; if the the planes
-        // coplanar this vector is zero.
-        let ascendingNode: Vector = cross(Vector.k, angularMomentum)
-        let nMagnitude: Double = ascendingNode.length
-        let coplanar: Bool = nMagnitude == 0
-
-        // Get the gravitational parameter.
-        let mu: Double = g*(mass + primaryMass)
-
-        // Get the eccentricity Vector; its magnitude is the eccentricity; it points to periapsis.
-        let eccentricity = (position*(velocitySquared - mu/radius) -
-                                        velocity*dot(position, velocity))/mu
-        self.eccentricity = eccentricity.length
-
-        // Get semi-latus rectum and semimajor axis of this AstroBody.
-        let semiLatusRectum: Double = angularMomentum.square/mu
-        semimajorAxis = semiLatusRectum/(1 - self.eccentricity*self.eccentricity)
-
-        // Get orbital inclination; for coplanar orbits this is zero.
-        inclination = acos(angularMomentum.z/angularMomentum.length)
-
-        // Get longitude of the ascending node; undefined for coplanar orbits.
-        longAscendingNode = acos(ascendingNode.x/nMagnitude)
-        if ascendingNode.y < 0 {
-            longAscendingNode -= Double.pi
-        }
-
-        // Get argument of periapsis; undefined if orbit is circular.
-        argPeriapsis = acos(dot(ascendingNode, eccentricity)/nMagnitude/self.eccentricity)
-        if eccentricity.z > 0 {
-            argPeriapsis -= Double.pi
-        }
-
-        // Get longitude of periapsis; undefined if orbit is circular; special formula used if
-        //orbit is coplanar.
-        if !coplanar {
-            longPeriapsis = longAscendingNode + argPeriapsis
-        } else {
-            longPeriapsis = acos(dot(eccentricity, Vector.i)/self.eccentricity)
-        }
-
-        // Get true anomaly at epoch; undefined if orbit is circular.
-        trueAnomalyAtEpoch = acos(dot(eccentricity, self.position)/self.eccentricity/radius)
-        if dot(position, self.velocity) > 0 {
-            trueAnomalyAtEpoch -= Double.pi
-        }
-    }
-
     /// Set the heliocentric coordinates of this body for a specific time. The orbital elements
 	/// must be valid.
     ///
-    public mutating func setHeliocentric (time: AstroTime) {
+    public mutating func oldSetHeliocentric (time: AstroTime) {
 
         let a = semimajorAxis
         let e = eccentricity
@@ -244,7 +184,6 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
     }
 }
 
-
 /// Convert mean anomaly to true anomaly.
 ///
 func meanToTrueAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
@@ -256,8 +195,8 @@ func meanToTrueAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
 /// Convert mean anomaly to eccentric anomaly by solving Kepler's equation. This function stops
 /// after 50 iterations if the anomaly hasn't converged.
 ///
-func meanToEccentricAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
-    
+func oldMeanToEccentricAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
+
     let error = 0.00000000000001
     let maxCount = 50
     var estimate0 = 0.0
@@ -288,7 +227,7 @@ func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> D
 
 /// Convert true anomaly to mean anomaly.
 ///
-func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+func oldTrueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
 	eccentricToMeanAnomaly(eccentricAnomaly: trueToEccentricAnomaly(trueAnomaly: trueAnomaly,
 																	eccentricity: eccentricity),
 						   eccentricity: eccentricity)
@@ -296,13 +235,348 @@ func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
 
 /// Convert true anomaly to eccentric anomaly.
 ///
-func trueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+func oldTrueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
     atan2(sqrt(1.0 - eccentricity*eccentricity)*sin(trueAnomaly),
                  eccentricity + cos(trueAnomaly));
 }
 
 /// Convert eccentric anomaly to mean anomaly.
 ///
-func eccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
+func oldEccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
     eccentricAnomaly - eccentricity*sin(eccentricAnomaly);
+}
+
+/// Unique ID generator for AstroBodies.
+///
+extension AstroBody {
+
+    static var id = 0
+
+    static var nextID: Int {
+
+        id += 1
+        return id
+    }
+}
+
+
+//// LOTS TO REARRANGE !!!!!!!!!!!!
+
+
+/// Gravitational parameter in AU³/year².
+public var gravitationalParameter: Double = hgc_year_au
+
+extension AstroBody {
+
+    /// Set orbital elements from position and velocity relative to a primary.
+    ///
+    /// Position is in AU and velocity in AU/year. The gravitational constant
+    /// must use matching units and the same mass units as both bodies.
+    ///
+    /// The existing epoch must match the time of the input state.
+    /// Supports bound elliptical orbits with nonzero angular momentum.
+    ///
+    mutating func setElements(
+        primaryMass: Double,
+        g: Double,
+        primaryPosition: Vector,
+        primaryVelocity: Vector
+    ) {
+        let tolerance = 1e-12
+
+        let relativePosition = position - primaryPosition
+        let relativeVelocity = velocity - primaryVelocity
+        let radius = relativePosition.length
+        let speedSquared = relativeVelocity.square
+        let mu = g * (mass + primaryMass)
+
+        precondition(radius.isFinite && radius > 0,
+                     "Relative position must be finite and nonzero.")
+        precondition(speedSquared.isFinite,
+                     "Relative velocity must be finite.")
+        precondition(mu.isFinite && mu > 0,
+                     "Gravitational parameter must be finite and positive.")
+
+        let angularMomentum = cross(relativePosition, relativeVelocity)
+        let hMagnitude = angularMomentum.length
+
+        precondition(hMagnitude.isFinite && hMagnitude > 0,
+                     "A radial trajectory has no defined orbital plane.")
+
+        let ascendingNode = cross(Vector.k, angularMomentum)
+        let nMagnitude = ascendingNode.length
+
+        let eccentricityVector = (
+            relativePosition * (speedSquared - mu / radius)
+            - relativeVelocity * dot(relativePosition, relativeVelocity)
+        ) / mu
+
+        let measuredEccentricity = eccentricityVector.length
+        let specificEnergy = speedSquared / 2.0 - mu / radius
+
+        precondition(
+            measuredEccentricity.isFinite
+            && measuredEccentricity < 1.0
+            && specificEnergy < 0,
+            "These functions require a bound elliptical orbit."
+        )
+
+        let isCircular = measuredEccentricity < tolerance
+        let isCoplanar = nMagnitude / hMagnitude < tolerance
+
+        gravitationalParameter = mu
+        eccentricity = isCircular ? 0.0 : measuredEccentricity
+        semimajorAxis = -mu / (2.0 * specificEnergy)
+
+        inclination = atan2(nMagnitude, angularMomentum.z)
+
+        if isCoplanar {
+            inclination = angularMomentum.z >= 0 ? 0.0 : Double.pi
+
+            // With no unique ascending node, choose the positive x axis.
+            longAscendingNode = 0.0
+        } else {
+            longAscendingNode = normalizedOrbitalAngle(
+                atan2(ascendingNode.y, ascendingNode.x)
+            )
+        }
+
+        if isCircular {
+            // With no unique periapsis, choose the ascending node,
+            // or the positive x axis for a coplanar orbit.
+            argPeriapsis = 0.0
+        } else if isCoplanar {
+            let direction = angularMomentum.z >= 0 ? 1.0 : -1.0
+
+            argPeriapsis = normalizedOrbitalAngle(
+                atan2(
+                    direction * eccentricityVector.y,
+                    eccentricityVector.x
+                )
+            )
+        } else {
+            let cosArgument = dot(ascendingNode, eccentricityVector)
+            / (nMagnitude * measuredEccentricity)
+
+            let sinArgument = dot(
+                cross(ascendingNode, eccentricityVector),
+                angularMomentum
+            ) / (nMagnitude * measuredEccentricity * hMagnitude)
+
+            argPeriapsis = normalizedOrbitalAngle(
+                atan2(sinArgument, cosArgument)
+            )
+        }
+
+        // Conventional longitude of periapsis, Ω + ω.
+        // For a circle, this follows the chosen periapsis convention.
+        longPeriapsis = normalizedOrbitalAngle(
+            longAscendingNode + argPeriapsis
+        )
+
+        if !isCircular {
+            let cosAnomaly = dot(eccentricityVector, relativePosition)
+            / (measuredEccentricity * radius)
+
+            let sinAnomaly = dot(
+                cross(eccentricityVector, relativePosition),
+                angularMomentum
+            ) / (measuredEccentricity * radius * hMagnitude)
+
+            trueAnomalyAtEpoch = normalizedOrbitalAngle(
+                atan2(sinAnomaly, cosAnomaly)
+            )
+        } else if !isCoplanar {
+            // For a circular inclined orbit, measure from the node.
+            let cosLatitude = dot(ascendingNode, relativePosition)
+            / (nMagnitude * radius)
+
+            let sinLatitude = dot(
+                cross(ascendingNode, relativePosition),
+                angularMomentum
+            ) / (nMagnitude * radius * hMagnitude)
+
+            trueAnomalyAtEpoch = normalizedOrbitalAngle(
+                atan2(sinLatitude, cosLatitude)
+            )
+        } else {
+            let direction = angularMomentum.z >= 0 ? 1.0 : -1.0
+
+            trueAnomalyAtEpoch = normalizedOrbitalAngle(
+                atan2(
+                    direction * relativePosition.y,
+                    relativePosition.x
+                )
+            )
+        }
+    }
+}
+
+/// Set heliocentric position and velocity at the requested time.
+///
+/// Requires elliptical orbital elements and a matching gravitational
+/// parameter. Time differences are in days, and period is in years.
+///
+/// Position is returned in AU and velocity in AU/year.
+/// The Sun is assumed to be at the coordinate origin.
+///
+extension AstroBody {
+
+    public mutating func setHeliocentric(time: AstroTime) {
+
+        let a = semimajorAxis
+        let e = eccentricity
+
+        precondition(a.isFinite && a > 0,
+                     "Semimajor axis must be finite and positive.")
+        precondition(e.isFinite && e >= 0 && e < 1,
+                     "Eccentricity must describe an ellipse.")
+
+        let orbitalPeriod = period
+
+        precondition(orbitalPeriod.isFinite && orbitalPeriod > 0,
+                     "Period must be finite and positive.")
+
+        let diffInYears = (time - epoch)/daysPerYear
+        let meanMotion = twoPi/orbitalPeriod
+
+        let meanAnomaly = meanAnomalyAtEpoch + meanMotion*diffInYears
+
+        let eccentricAnomaly = meanToEccentricAnomaly(meanAnomaly: meanAnomaly,
+                                                      eccentricity: e)
+
+        let cosE = cos(eccentricAnomaly)
+        let sinE = sin(eccentricAnomaly)
+        let axisRatio = sqrt(1.0 - e*e)
+
+        let perifocalPosition = Vector(
+            x: a * (cosE - e),
+            y: a * axisRatio * sinE,
+            z: 0.0
+        )
+
+        let anomalyRate = meanMotion / (1.0 - e * cosE)
+
+        let perifocalVelocity = Vector(
+            x: -a * sinE * anomalyRate,
+            y: a * axisRatio * cosE * anomalyRate,
+            z: 0.0
+        )
+
+        let rotation = periToEclipticMatrix()
+        position = rotation * perifocalPosition
+        velocity = rotation * perifocalVelocity
+    }
+}
+
+
+/// Normalize a finite angle into [0, 2π).
+///
+func normalizedOrbitalAngle(_ angle: Double) -> Double {
+
+    precondition(angle.isFinite, "Angle must be finite.")
+
+    let fullTurn = 2.0 * Double.pi
+    var result = angle.truncatingRemainder(dividingBy: fullTurn)
+
+    if result < 0 {
+        result += fullTurn
+    }
+
+    // Addition can round a very small negative angle to a full turn.
+    return result == fullTurn ? 0.0 : result
+}
+
+/// Convert true anomaly to eccentric anomaly for an ellipse.
+///
+func trueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+
+    precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
+                 "Eccentricity must describe an ellipse.")
+
+    let nu = normalizedOrbitalAngle(trueAnomaly)
+    let e = eccentricity
+    return normalizedOrbitalAngle(atan2(sqrt(1.0 - e*e) * sin(nu), e + cos(nu)))
+}
+
+/// Convert eccentric anomaly to mean anomaly for an ellipse.
+///
+func eccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
+
+    precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
+                 "Eccentricity must describe an ellipse.")
+
+    let eccentricAngle = normalizedOrbitalAngle(eccentricAnomaly)
+    return normalizedOrbitalAngle(eccentricAngle - eccentricity * sin(eccentricAngle))
+}
+
+/// Convert true anomaly to mean anomaly for an ellipse.
+///
+func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+
+    let eccentricAnomaly = trueToEccentricAnomaly(trueAnomaly: trueAnomaly,
+                                                  eccentricity: eccentricity)
+    return eccentricToMeanAnomaly(eccentricAnomaly: eccentricAnomaly,
+                                  eccentricity: eccentricity)
+}
+
+/// Solve Kepler's equation, M = E - e sin(E), for an ellipse.
+/// Uses Newton's method within a bracket. If a Newton step leaves
+/// the bracket, use its midpoint instead.
+///
+func meanToEccentricAnomaly(meanAnomaly: Double, eccentricity: Double) -> Double {
+
+    precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
+                 "Eccentricity must describe an ellipse.")
+
+    let meanAngle = normalizedOrbitalAngle(meanAnomaly)
+    let e = eccentricity
+
+    if e == 0 || meanAngle == 0 {
+        return meanAngle
+    }
+
+    let tolerance = 1e-14
+    let maxCount = 100
+
+    var lowerBound = 0.0
+    var upperBound = 2.0 * Double.pi
+    var estimate = e < 0.8 ? meanAngle : Double.pi
+
+    for _ in 0..<maxCount {
+        let residual = estimate - e * sin(estimate) - meanAngle
+
+        if residual == 0 {
+            return normalizedOrbitalAngle(estimate)
+        }
+
+        if residual > 0 {
+            upperBound = estimate
+        } else {
+            lowerBound = estimate
+        }
+
+        if upperBound - lowerBound <= tolerance {
+            return normalizedOrbitalAngle(
+                lowerBound + (upperBound - lowerBound) / 2.0
+            )
+        }
+
+        let derivative = 1.0 - e * cos(estimate)
+        let correction = residual / derivative
+
+        if abs(correction) <= tolerance {
+            return normalizedOrbitalAngle(estimate)
+        }
+
+        let candidate = estimate - correction
+
+        if candidate > lowerBound && candidate < upperBound {
+            estimate = candidate
+        } else {
+            estimate = lowerBound + (upperBound - lowerBound) / 2.0
+        }
+    }
+
+    preconditionFailure("Kepler's equation did not converge.")
 }
