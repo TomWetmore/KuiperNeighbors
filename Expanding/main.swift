@@ -28,7 +28,8 @@ bodies = bodies.filter {
 var visits = 0
 var lastNeighbors = [AstroBody]()
 var lastDistances = [Double]()
-for _ in 1...10 {
+
+for _ in 1...50 {
 
     // Set the heliocentric coordinates of the bodies for the current time.
     bodies = bodies.map {
@@ -51,15 +52,32 @@ for _ in 1...10 {
         precondition(lastNeighbors.count == neighbors.count)
 
         let same = zip(lastNeighbors, neighbors).reduce(into: 0) { count, pair in
-            if pair.0.id == pair.1.id {
+            if pair.0 == pair.1 {
                 count += 1
             }
         }
 
+
+        var result = (sameCount: 0, changes: [(old: Double, new: Double)]())
+
+        for index in lastNeighbors.indices {
+            if lastNeighbors[index] == neighbors[index] {
+                result.sameCount += 1
+            } else {
+                result.changes.append((
+                    old: lastDistances[index],
+                    new: distances[index]
+                ))
+            }
+        }
+
+        let comparison = result
+        print(comparison)
+
         print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(visits); Same=\(same)")
     }
 
-    time = time + 10.0 // One day later.
+    time = time + 1.0 // One time increment later.
     lastNeighbors = neighbors
     lastDistances = distances
 }

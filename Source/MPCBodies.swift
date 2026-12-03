@@ -2,7 +2,7 @@
 //  MPCBodies.swift
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 1 December 2026.
+//  Last changed on 3 December 2026.
 //
 
 import Foundation
@@ -110,16 +110,23 @@ private func extractString (_ chars: [UInt16], start: Int, end: Int) -> String {
 ///
 private func extractEpoch(_ chars: [UInt16], start: Int) -> AstroTime {
 
-    // 48 is '0', 57 is '9', 65 is 'A', 75 is 'K'.
+    // 48 is '0', 57 is '9', 65 is 'A', 90 is 'Z'.
     let a = chars[start-1]
     let b = chars[start]
     let c = chars[start+1]
     let d = chars[start+2]
     let e = chars[start+3]
 
-    var year: Int = ((a == 75) ? 2000 : 1900)
-    year = year + 10*(Int(b) - 48) + Int(c) - 48
-    let month: Int = (Int(d) < 57) ? Int(d) - 48 : Int(d) - 65 + 10
-    let day: Int = (Int(e) < 57) ? Int(e) - 48 : Int(e) - 65 + 10
-    return AstroTime(year: Int(year), month: month, day: day)
+    let century: Int
+    switch a {
+    case 73: century = 1800  // I
+    case 74: century = 1900  // J
+    case 75: century = 2000  // K
+    default: preconditionFailure("Invalid MPC epoch century code")
+    }
+
+    let year = century + 10 * (Int(b) - 48) + (Int(c) - 48)
+    let month: Int = (Int(d) <= 57) ? Int(d) - 48 : Int(d) - 65 + 10
+    let day: Int = (Int(e) <= 57) ? Int(e) - 48 : Int(e) - 65 + 10
+    return AstroTime(year: year, month: month, day: day)
 }
