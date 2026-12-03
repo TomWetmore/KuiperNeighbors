@@ -23,7 +23,7 @@ func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int) ->
         var nearestDistance = Double.infinity
         var nearestBody: Object? = nil
         for candidate in objects {
-            if target.name != candidate.name {
+            if target.id != candidate.id {
                 visits += 1
                 let distance = (target.position - candidate.position).length
                 if distance < nearestDistance {

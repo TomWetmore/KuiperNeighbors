@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -15,6 +15,13 @@
 		2618ECB419AAFB8E00F66700 /* AstroLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECB319AAFB8E00F66700 /* AstroLibrary.swift */; };
 		2618ECB619AB54DA00F66700 /* AstroTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECB519AB54DA00F66700 /* AstroTime.swift */; };
 		26460A4419BD4C57004DD75D /* KD3Tree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26460A4319BD4C57004DD75D /* KD3Tree.swift */; };
+		2672E4C230C093F200563570 /* AstroTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECB519AB54DA00F66700 /* AstroTime.swift */; };
+		2672E4C330C0941E00563570 /* AstroLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECB319AAFB8E00F66700 /* AstroLibrary.swift */; };
+		2672E4C430C094AB00563570 /* MPCBodies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECB119AAF6D800F66700 /* MPCBodies.swift */; };
+		2672E4C530C094C200563570 /* AstroBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECA919A6678900F66700 /* AstroBody.swift */; };
+		2672E4C630C094D300563570 /* Vector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECAB19A66CE500F66700 /* Vector.swift */; };
+		2672E4C730C094DA00563570 /* Matrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2618ECAD19A6DF1E00F66700 /* Matrix.swift */; };
+		2672E4C830C0950400563570 /* KD3Tree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26460A4319BD4C57004DD75D /* KD3Tree.swift */; };
 		2681358330B3494500C9468D /* distant22112026.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2681358230B3494100C9468D /* distant22112026.txt */; };
 		26837DF02D4498A600742A6E /* BruteForce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26837DEF2D4498A600742A6E /* BruteForce.swift */; };
 		268B14592D380D0F0095EA8F /* Notes.md in Resources */ = {isa = PBXBuildFile; fileRef = 268B14582D380CF50095EA8F /* Notes.md */; };
@@ -24,6 +31,15 @@
 
 /* Begin PBXCopyFilesBuildPhase section */
 		2618EC9D19A6670300F66700 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+		2672E4B930C092D400563570 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = /usr/share/man/man1/;
@@ -45,6 +61,7 @@
 		2618ECB519AB54DA00F66700 /* AstroTime.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AstroTime.swift; sourceTree = "<group>"; };
 		26460A4319BD4C57004DD75D /* KD3Tree.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KD3Tree.swift; sourceTree = "<group>"; };
 		266113D32D54685000B592F1 /* readme.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = readme.md; sourceTree = "<group>"; };
+		2672E4BB30C092D400563570 /* Expanding */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Expanding; sourceTree = BUILT_PRODUCTS_DIR; };
 		2681358230B3494100C9468D /* distant22112026.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant22112026.txt; sourceTree = "<group>"; };
 		2681358430B75E6400C9468D /* distant12232023.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant12232023.txt; sourceTree = "<group>"; };
 		2681358530B75E6400C9468D /* distant12302020.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant12302020.txt; sourceTree = "<group>"; };
@@ -57,8 +74,19 @@
 		268B145C2D380E750095EA8F /* distant01152025.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant01152025.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		2672E4BC30C092D400563570 /* Expanding */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Expanding; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
 		2618EC9C19A6670300F66700 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2672E4B830C092D400563570 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -74,6 +102,7 @@
 				266113D32D54685000B592F1 /* readme.md */,
 				2618ECA119A6670300F66700 /* Source */,
 				262E5779285E164800E13E5E /* Resources */,
+				2672E4BC30C092D400563570 /* Expanding */,
 				2618ECA019A6670300F66700 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -82,6 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				2618EC9F19A6670300F66700 /* KuiperNearestNeighbors */,
+				2672E4BB30C092D400563570 /* Expanding */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -139,6 +169,28 @@
 			productReference = 2618EC9F19A6670300F66700 /* KuiperNearestNeighbors */;
 			productType = "com.apple.product-type.tool";
 		};
+		2672E4BA30C092D400563570 /* Expanding */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2672E4BF30C092D400563570 /* Build configuration list for PBXNativeTarget "Expanding" */;
+			buildPhases = (
+				2672E4B730C092D400563570 /* Sources */,
+				2672E4B830C092D400563570 /* Frameworks */,
+				2672E4B930C092D400563570 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				2672E4BC30C092D400563570 /* Expanding */,
+			);
+			name = Expanding;
+			packageProductDependencies = (
+			);
+			productName = Expanding;
+			productReference = 2672E4BB30C092D400563570 /* Expanding */;
+			productType = "com.apple.product-type.tool";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -147,13 +199,16 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftMigration = 0700;
-				LastSwiftUpdateCheck = 0700;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
 				ORGANIZATIONNAME = "Deadends Software";
 				TargetAttributes = {
 					2618EC9E19A6670300F66700 = {
 						CreatedOnToolsVersion = 6.0;
 						LastSwiftMigration = 1230;
+					};
+					2672E4BA30C092D400563570 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -171,6 +226,7 @@
 			projectRoot = "";
 			targets = (
 				2618EC9E19A6670300F66700 /* KuiperNearestNeighbors */,
+				2672E4BA30C092D400563570 /* Expanding */,
 			);
 		};
 /* End PBXProject section */
@@ -203,6 +259,20 @@
 				26460A4419BD4C57004DD75D /* KD3Tree.swift in Sources */,
 				2618ECB419AAFB8E00F66700 /* AstroLibrary.swift in Sources */,
 				2618ECAA19A6678900F66700 /* AstroBody.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2672E4B730C092D400563570 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2672E4C730C094DA00563570 /* Matrix.swift in Sources */,
+				2672E4C430C094AB00563570 /* MPCBodies.swift in Sources */,
+				2672E4C830C0950400563570 /* KD3Tree.swift in Sources */,
+				2672E4C230C093F200563570 /* AstroTime.swift in Sources */,
+				2672E4C330C0941E00563570 /* AstroLibrary.swift in Sources */,
+				2672E4C630C094D300563570 /* Vector.swift in Sources */,
+				2672E4C530C094C200563570 /* AstroBody.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -345,6 +415,59 @@
 			};
 			name = Release;
 		};
+		2672E4C030C092D400563570 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 22WT5TK79S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2672E4C130C092D400563570 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEVELOPMENT_TEAM = 22WT5TK79S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.2;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -362,6 +485,15 @@
 			buildConfigurations = (
 				2618ECA719A6670300F66700 /* Debug */,
 				2618ECA819A6670300F66700 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2672E4BF30C092D400563570 /* Build configuration list for PBXNativeTarget "Expanding" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2672E4C030C092D400563570 /* Debug */,
+				2672E4C130C092D400563570 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

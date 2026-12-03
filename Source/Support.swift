@@ -19,7 +19,7 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) -> [AstroBody] {
 	var bodies: [AstroBody] = getMPCBodiesFrom(path: path)
 	if logging {print("\(logTime()): Read \(bodies.count) bodies from the file.")}
 	// Filter bodies by orbital elements range.
-	var (minLength, maxLength, maxInclination) = (25.0, 65.0, degreesToRadians(90)) // For Kuiper belt
+	var (minLength, maxLength, maxInclination) = (0.0, 1000.0, degreesToRadians(90)) // For Kuiper belt
 	if mainAsteroidBelt { // For main asteroid belt
 		(minLength, maxLength, maxInclination) = (2.1, 3.3, degreesToRadians(20))
 	}
@@ -34,7 +34,11 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) -> [AstroBody] {
 	bodies = bodies.map {
 		var body = $0
 		body.setHeliocentric(time: time)
-		return body
+		return bodybodies = bodies.map {
+            var body = $0
+            body.setHeliocentric(time: time)
+            return body
+        }
 	}
 	return bodies
 }
@@ -130,11 +134,4 @@ func createUnbalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 //	return k2nearBodies
 //}
 
-func meanAndMedian(numbers: [Double]) -> (average: Double, median: Double) {
-	guard numbers.count > 0 else { return (0.0, 0.0) }
-	let average = numbers.reduce(0, +) / Double(numbers.count)
-	let sorted = numbers.sorted()
-	let medianIndex = numbers.count / 2
-	let median = numbers.count.isMultiple(of: 2) ? (sorted[medianIndex - 1] + sorted[medianIndex]) / 2 : sorted[medianIndex]
-	return (average, median)
-}
+

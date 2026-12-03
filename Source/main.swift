@@ -2,7 +2,7 @@
 //  main.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 23 November 2026.
+//  Last changed on 1 December 2026.
 //
 
 import Foundation
@@ -31,7 +31,7 @@ let secondNearestNeighborCheck = true
 let differentNearestNeighborCheck = true // NOT USED ANYMORE; NEEDS RESOLUTION.
 let findNumberOfPairs = true
 let compareNearestNeighborMethods = true
-let useRandomFilter = true
+let useRandomFilter = false
 let randomFilterFraction = 0.06
 let showTreeDensities = false
 let treeSearchTracing = false
@@ -42,7 +42,7 @@ let checkNearestByObjects = true
 let checkTwoNearestByPoints = true
 let checkTwoNearestByObjects = true
 let runDevelopmentTestsFlag = false
-let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant12302020.txt"
+let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant25112026.txt"
 
 testMain() // According to ChatGPT, I don't have to call a main function like this.
 func main() {
@@ -61,7 +61,7 @@ func main() {
 func testMain() {
 
     print("================================================")
-    printWithLog("STARTING ORIGINAL MAIN PROGRAM")
+    printWithLog("STARTING ORIGINAL TEST PROGRAM")
 
 	// Use the current time as the epoch for orbital calculations.
 	let time: AstroTime = AstroTime.now()
@@ -72,7 +72,7 @@ func testMain() {
         exit(0)
     }
 
-	// getAstroBodies gets the Array of AstroBodies from the MPC text file.
+	// Get the Array of AstroBodies from the MPC text file.
 	var bodies = getAstroBodiesFromMPCFile(path, time: time)
 
 	// Filter AstroBodies by randomly removing a fraction.
@@ -339,13 +339,21 @@ fileprivate func showObjects(_ time: AstroTime, _ bodies: [AstroBody]) {
 	}
 }
 
+/// Show the Position of Pluto.
+///
 fileprivate func showPluto(_ bodies: [AstroBody]) {
+
+    var sawPluto = false
 	bodies.forEach {
 		if $0.name == "(134340) Pluto" {  // Search for Pluto's 'designation string'.
 			let p = $0.position
 			print("\(logTime()): Pluto's position: x=\(p.x.format(4)),y=\(p.y.format(4)),z=\(p.z.format(4))")
+            sawPluto = true
 		}
 	}
+    if !sawPluto {
+        print("\(logTime()): Pluto was not found among the AstroBodies")
+    }
 }
 
 fileprivate func ramdonFilter(_ bodies: inout [AstroBody]) {

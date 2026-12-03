@@ -716,3 +716,19 @@ private class SortQueue<Object> {
         return element
     }
 }
+
+/// Return the mean and median of an array of Doubles.
+///
+func meanAndMedian(numbers: [Double]) -> (average: Double, median: Double) {
+
+    guard numbers.count > 0 else {
+        return (0.0, 0.0)
+    }
+    let average = numbers.reduce(0, +) / Double(numbers.count)
+    let sorted = numbers.sorted()
+    let medianIndex = numbers.count / 2
+    let median = numbers.count.isMultiple(of: 2) ?
+            (sorted[medianIndex - 1] + sorted[medianIndex]) / 2 :
+            sorted[medianIndex]
+    return (average, median)
+}

@@ -254,3 +254,26 @@ extension AstroTime {
          "sep": 9, "oct": 10, "nov": 11, "dec": 12]
 }
 
+/// Add a number of days to an AstroTime.
+    ///
+public func + (lhs: AstroTime, rhs: Double) -> AstroTime {
+        AstroTime(julian: lhs.toJulian() + rhs)
+}
+
+extension AstroTime {
+
+    /// Add a number of seconds to an AstroTime.
+    ///
+    public func adding(seconds: Double) -> AstroTime {
+        AstroTime(julian: toJulian() + seconds / 86_400.0)
+    }
+
+    public func adding(minutes: Double) -> AstroTime {
+        AstroTime(julian: toJulian() + minutes / 1_440.0)
+    }
+
+    public func adding(hours: Double) -> AstroTime {
+        AstroTime(julian: toJulian() + hours / 24)
+    }
+}
+

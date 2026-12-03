@@ -2,7 +2,7 @@
 //  MPCBodies.swift
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 22 November 2026.
+//  Last changed on 1 December 2026.
 //
 
 import Foundation
@@ -14,13 +14,13 @@ public func getMPCBodiesFrom(path: String) -> [AstroBody] {
     var objects = [AstroBody]()
     var lines = [String]()
 
-	// Read the file and the the array of Strings for each line.
+	// Read the file and the array of Strings for each line.
     if let fileString = try? String(contentsOfFile: path, encoding: .utf8) {
-        print("\(logTime()): Breaking file into lines.")
+        //print("\(logTime()): Breaking file into lines.")
         fileString.components(separatedBy: "\n").forEach { lines.append($0) }
-        print("\(logTime()): File has \(lines.count) lines.")
+        //print("\(logTime()): File has \(lines.count) lines.")
     }
-    print("\(logTime()): Creating bodies for each line.")
+    //print("\(logTime()): Creating bodies for each line.")
     lines.forEach {
         if let object = getMPCBody(line: $0) {
             objects.append(object)
@@ -51,13 +51,14 @@ func getMPCBody(line: String) -> AstroBody? {
     let inclination = degreesToRadians(extractDouble(chars, start: 60, end: 68))
     let eccentricity = extractDouble(chars, start: 71, end: 79)
     let semimajorAxis = extractDouble(chars, start: 93, end: 103)
-	let designation = extractString(chars, start: 1, end: 7) // Packed designation.
+	//let designation = extractString(chars, start: 1, end: 7) // "Number or provisional designation (in packed form)".
+    let readable = extractString(chars, start: 167, end: 194) // "Readable designation".
 
 	let trueAnomalyAtEpoch = meanToTrueAnomaly(meanAnomaly: meanAnomalyAtEpoch,
 												   eccentricity: eccentricity)
 
     // Create an AstroBody with the six Keplerian elements.
-    var astroBody = AstroBody(name: designation, mass: 0.0, radius: 0.0)
+    var astroBody = AstroBody(name: readable, mass: 0.0, radius: 0.0)
     astroBody.setElements(semimajorAxis: semimajorAxis,
                           eccentricity: eccentricity,
                           inclination: inclination,

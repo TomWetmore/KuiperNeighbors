@@ -2,7 +2,7 @@
 //  AstroBody.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 22 November 2026.
+//  Last changed on 1 December 2026.
 //
 
 import Darwin // For math functions.
@@ -15,7 +15,7 @@ let hgc_year_au = heliocentricGravitationalConstant*pow(secondsPerYear, 2.0)/pow
 ///
 public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
 
-    public private(set) var id: Int
+    public private(set) var id: Int  // So name does not really have to be unique.
 
     // Intrisic properties.
     public private(set) var name: String             // Name of body. Must be unique.
@@ -100,6 +100,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
     }
 
     /// Assumes AstroBodies have unique names.
+    ///
     public func hash (into hasher: inout Hasher) {
         hasher.combine(name)
     }
@@ -152,9 +153,9 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
         position = periToEclipticMatrix() * Vector(x: p, y: q, z: 0.0)
     }
 
-    /// Return the rotation Matrix that converts an AstroBody's perifocal (pq) coordinates
-	/// to heliocentric (ijk) coordinates. The body must have longAscendingNode, argPeriapsis,
-    /// and inclination.
+    /// Return the rotation Matrix to convert an AstroBody's coordinates from perifocal (pq)
+	/// to heliocentric (ijk). The body must have longAscendingNode, argPeriapsis, and
+    /// inclination.
     ///
     func periToEclipticMatrix () -> Matrix {
 
@@ -187,35 +188,11 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 /// Convert mean anomaly to true anomaly.
 ///
 func meanToTrueAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
+
 	eccentricToTrueAnomaly(
-		eccentricAnomaly: meanToEccentricAnomaly(meanAnomaly: meanAnomaly, eccentricity: eccentricity),
+		eccentricAnomaly: meanToEccentricAnomaly(meanAnomaly: meanAnomaly,
+                                                 eccentricity: eccentricity),
 		eccentricity: eccentricity)
-}
-
-/// Convert mean anomaly to eccentric anomaly by solving Kepler's equation. This function stops
-/// after 50 iterations if the anomaly hasn't converged.
-///
-func oldMeanToEccentricAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
-
-    let error = 0.00000000000001
-    let maxCount = 50
-    var estimate0 = 0.0
-    var estimate1 = meanAnomaly
-    var count = 0
-
-    repeat {
-        estimate0 = estimate1
-        estimate1 = estimate0 + (meanAnomaly - estimate0
-                              + eccentricity*sin(estimate0))/(1.0 - eccentricity*cos(estimate0))
-        count += 1
-    } while fabs(estimate1 - estimate0) > error && count < maxCount
-    if keplerComplain && count >= maxCount {
-        print("Exceeded maxCount in meanToEccetricAnomaly")
-    }
-    if showEccentricAnomalyCount {
-        print("eccentric anomaly count = \(count)")
-    }
-    return estimate1
 }
 
 /// Convert eccentric anomaly to true anomaly.
@@ -225,26 +202,16 @@ func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> D
                      cos(eccentricAnomaly/2.0)*sqrt(1.0 - eccentricity));
 }
 
+// ORDER I WANT THEM IN:
+
+/// Functions that convert between anomalies.
+///
+
+
+/// Convert mean anomaly to eccentric anomaly by solving Kepler's equation.
 /// Convert true anomaly to mean anomaly.
-///
-func oldTrueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
-	eccentricToMeanAnomaly(eccentricAnomaly: trueToEccentricAnomaly(trueAnomaly: trueAnomaly,
-																	eccentricity: eccentricity),
-						   eccentricity: eccentricity)
-}
-
 /// Convert true anomaly to eccentric anomaly.
-///
-func oldTrueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
-    atan2(sqrt(1.0 - eccentricity*eccentricity)*sin(trueAnomaly),
-                 eccentricity + cos(trueAnomaly));
-}
-
 /// Convert eccentric anomaly to mean anomaly.
-///
-func oldEccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
-    eccentricAnomaly - eccentricity*sin(eccentricAnomaly);
-}
 
 /// Unique ID generator for AstroBodies.
 ///
@@ -259,9 +226,7 @@ extension AstroBody {
     }
 }
 
-
 //// LOTS TO REARRANGE !!!!!!!!!!!!
-
 
 /// Gravitational parameter in AU³/year².
 public var gravitationalParameter: Double = hgc_year_au
@@ -520,8 +485,8 @@ func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
                                   eccentricity: eccentricity)
 }
 
-/// Solve Kepler's equation, M = E - e sin(E), for an ellipse.
-/// Uses Newton's method within a bracket. If a Newton step leaves
+/// Convert mean to eccentric anomaly. This solves Kepler's equation, M = E - e sin(E),
+/// for an ellipse. It uses Newton's method within a bracket. If a Newton step leaves
 /// the bracket, use its midpoint instead.
 ///
 func meanToEccentricAnomaly(meanAnomaly: Double, eccentricity: Double) -> Double {
