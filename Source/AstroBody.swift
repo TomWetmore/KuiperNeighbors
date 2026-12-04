@@ -2,7 +2,7 @@
 //  AstroBody.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 1 December 2026.
+//  Last changed on 4 December 2026.
 //
 
 import Darwin // For math functions.
@@ -10,12 +10,10 @@ import Darwin // For math functions.
 ///  Heliocentric gravitational constant in years and AU.
 let hgc_year_au = heliocentricGravitationalConstant*pow(secondsPerYear, 2.0)/pow(astronomicalUnit, 3.0);
 
-/// AstroBodies represent objects in the Solar System that orbit the sun. They can be used in
-/// different contexts, so not all properties need be set in all applications.
+/// An AstroBodiy represents an object in the Solar System that orbits the sun. They can be
+/// used in different contexts, so not all properties are needed in all applications.
 ///
 public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
-
-    public private(set) var id: Int  // So name does not really have to be unique.
 
     // Intrisic properties.
     public private(set) var name: String             // Name of body. Must be unique.
@@ -36,6 +34,30 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
     public private(set) var epoch = AstroTime.now()  // Date and time of trueAnomalyAtEpoch.
     public private(set) var trueAnomalyAtEpoch = 0.0 // True anomaly in radians.
 
+    /// Create an AstroBody with intrinsic properties.
+    ///
+    init (name: String, mass: Double, radius: Double) {
+
+        self.name = name  // Must be unique.
+        self.mass = mass
+        self.radius = radius
+    }
+
+    /// Return a description this AstroBody.
+    public var description: String {
+
+        var buffer: String = ""
+        buffer += "\(name)"
+        buffer += " smax:\(semimajorAxis.format(3))"
+        buffer += " eccn:\(eccentricity.format(3))"
+        buffer += " incl:\(inclination.format(3))"
+        buffer += " anod:\(longAscendingNode.format(3))"
+        buffer += " aper:\(argPeriapsis.format(3))"
+        return buffer
+    }
+
+    /// Equality is based on the name property.
+    ///
 	public static func == (lhs: AstroBody, rhs: AstroBody) -> Bool {
 		return lhs.name == rhs.name
 	}
@@ -75,31 +97,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
         twoPi*sqrt(semimajorAxis*semimajorAxis*semimajorAxis/hgc_year_au)
     }
 
-    /// Description of body.
-    public var description: String {
-
-        var buffer: String = ""
-        buffer += "\(name)"
-        buffer += " (\(id))"
-        buffer += " smax:\(semimajorAxis.format(3))"
-        buffer += " eccn:\(eccentricity.format(3))"
-        buffer += " incl:\(inclination.format(3))"
-        buffer += " anod:\(longAscendingNode.format(3))"
-        buffer += " aper:\(argPeriapsis.format(3))"
-        return buffer
-    }
-
-    /// Init AstroBody with intrinsic properties.
-    ///
-    init (name: String, mass: Double, radius: Double) {
-
-        self.id = AstroBody.nextID
-        self.name = name
-        self.mass = mass
-        self.radius = radius
-    }
-
-    /// Assumes AstroBodies have unique names.
+    /// Hash function that requires AstroBodies to have unique names.
     ///
     public func hash (into hasher: inout Hasher) {
         hasher.combine(name)
@@ -107,12 +105,9 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 
     /// Set the orbital elements for this AstroBody.
     ///
-	mutating func setElements(semimajorAxis: Double,
-							  eccentricity: Double,
-							  inclination: Double,
-							  longAscendingNode: Double,
-							  argPeriapsis: Double,
-							  epoch: AstroTime,
+	mutating func setElements(semimajorAxis: Double, eccentricity: Double,
+							  inclination: Double, longAscendingNode: Double,
+							  argPeriapsis: Double, epoch: AstroTime,
 							  trueAnomalyAtEpoch: Double) {
 
 		self.semimajorAxis = semimajorAxis
@@ -124,34 +119,6 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 		self.trueAnomalyAtEpoch = trueAnomalyAtEpoch
 	}
 
-    /// Set the heliocentric coordinates of this body for a specific time. The orbital elements
-	/// must be valid.
-    ///
-    public mutating func oldSetHeliocentric (time: AstroTime) {
-
-        let a = semimajorAxis
-        let e = eccentricity
-
-        // Get time since epoch in years.
-        let differenceInYears: Double = (time - epoch)/daysPerYear
-
-        // Get mean anomaly since last periapsis passage.
-        var meanAnomaly = meanAnomalyAtEpoch + twoPi*differenceInYears/period
-        meanAnomaly = fmod(meanAnomaly, twoPi)
-        if meanAnomaly < 0.0 {
-            meanAnomaly += twoPi
-        }
-
-        // Get eccentric anomaly from mean anomaly.
-        let eccentricAnomaly = meanToEccentricAnomaly(meanAnomaly: meanAnomaly, eccentricity: e)
-
-        // Get perifocal coordinates.
-        let p = a*(cos(eccentricAnomaly) - e)
-        let q = a*sqrt(1.0 - e*e)*sin(eccentricAnomaly)
-
-        // Get heliocentric coordinates.
-        position = periToEclipticMatrix() * Vector(x: p, y: q, z: 0.0)
-    }
 
     /// Return the rotation Matrix to convert an AstroBody's coordinates from perifocal (pq)
 	/// to heliocentric (ijk). The body must have longAscendingNode, argPeriapsis, and
@@ -202,30 +169,6 @@ func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> D
                      cos(eccentricAnomaly/2.0)*sqrt(1.0 - eccentricity));
 }
 
-// ORDER I WANT THEM IN:
-
-/// Functions that convert between anomalies.
-///
-
-
-/// Convert mean anomaly to eccentric anomaly by solving Kepler's equation.
-/// Convert true anomaly to mean anomaly.
-/// Convert true anomaly to eccentric anomaly.
-/// Convert eccentric anomaly to mean anomaly.
-
-/// Unique ID generator for AstroBodies.
-///
-extension AstroBody {
-
-    static var id = 0
-
-    static var nextID: Int {
-
-        id += 1
-        return id
-    }
-}
-
 //// LOTS TO REARRANGE !!!!!!!!!!!!
 
 /// Gravitational parameter in AU³/year².
@@ -233,20 +176,14 @@ public var gravitationalParameter: Double = hgc_year_au
 
 extension AstroBody {
 
-    /// Set orbital elements from position and velocity relative to a primary.
+    /// Set the orbital elements from the position and velocity Vectors of an AstroBody. The
+    /// Vectors must be relative to the primary (the Sun, so both Vectors would normally be
+    /// zero). Position is in AU and velocity in AU/year.
     ///
-    /// Position is in AU and velocity in AU/year. The gravitational constant
-    /// must use matching units and the same mass units as both bodies.
-    ///
-    /// The existing epoch must match the time of the input state.
     /// Supports bound elliptical orbits with nonzero angular momentum.
     ///
-    mutating func setElements(
-        primaryMass: Double,
-        g: Double,
-        primaryPosition: Vector,
-        primaryVelocity: Vector
-    ) {
+    mutating func setElements(primaryMass: Double, g: Double,
+                              primaryPosition: Vector, primaryVelocity: Vector) {
         let tolerance = 1e-12
 
         let relativePosition = position - primaryPosition
@@ -377,13 +314,10 @@ extension AstroBody {
     }
 }
 
-/// Set heliocentric position and velocity at the requested time.
-///
-/// Requires elliptical orbital elements and a matching gravitational
-/// parameter. Time differences are in days, and period is in years.
-///
-/// Position is returned in AU and velocity in AU/year.
-/// The Sun is assumed to be at the coordinate origin.
+
+/// Set the heliocentric coordinates of this AstroBody at a specific AstroTime. The
+/// orbital elements must exist. Time differences are in days, and period is in years.
+/// Position and velocity are in AU and AU/year. The Sun is the origin.
 ///
 extension AstroBody {
 
@@ -391,42 +325,28 @@ extension AstroBody {
 
         let a = semimajorAxis
         let e = eccentricity
+        let period = self.period
 
         precondition(a.isFinite && a > 0,
                      "Semimajor axis must be finite and positive.")
         precondition(e.isFinite && e >= 0 && e < 1,
                      "Eccentricity must describe an ellipse.")
-
-        let orbitalPeriod = period
-
-        precondition(orbitalPeriod.isFinite && orbitalPeriod > 0,
+        precondition(period.isFinite && period > 0,
                      "Period must be finite and positive.")
 
         let diffInYears = (time - epoch)/daysPerYear
-        let meanMotion = twoPi/orbitalPeriod
-
+        let meanMotion = twoPi/period
         let meanAnomaly = meanAnomalyAtEpoch + meanMotion*diffInYears
-
         let eccentricAnomaly = meanToEccentricAnomaly(meanAnomaly: meanAnomaly,
                                                       eccentricity: e)
-
         let cosE = cos(eccentricAnomaly)
         let sinE = sin(eccentricAnomaly)
         let axisRatio = sqrt(1.0 - e*e)
 
-        let perifocalPosition = Vector(
-            x: a * (cosE - e),
-            y: a * axisRatio * sinE,
-            z: 0.0
-        )
-
+        let perifocalPosition = Vector(x: a * (cosE - e), y: a * axisRatio * sinE, z: 0.0)
         let anomalyRate = meanMotion / (1.0 - e * cosE)
-
-        let perifocalVelocity = Vector(
-            x: -a * sinE * anomalyRate,
-            y: a * axisRatio * cosE * anomalyRate,
-            z: 0.0
-        )
+        let perifocalVelocity = Vector(x: -a * sinE * anomalyRate,
+                                       y: a * axisRatio * cosE * anomalyRate, z: 0.0)
 
         let rotation = periToEclipticMatrix()
         position = rotation * perifocalPosition
@@ -434,8 +354,7 @@ extension AstroBody {
     }
 }
 
-
-/// Normalize a finite angle into [0, 2π).
+/// Normalize a finite angle between [0, 2π).
 ///
 func normalizedOrbitalAngle(_ angle: Double) -> Double {
 

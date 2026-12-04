@@ -3,8 +3,7 @@
 //  Expanding
 //
 //  Created by Thomas Wetmore on 2 December 2026.
-//  Last changed on 3 December 2026.
-//  Copyright © 2026 Deadends Software. All rights reserved.
+//  Last changed on 4 December 2026.
 //
 
 import Foundation
@@ -29,7 +28,7 @@ var visits = 0
 var lastNeighbors = [AstroBody]()
 var lastDistances = [Double]()
 
-for _ in 1...50 {
+for _ in 1...10 {
 
     // Set the heliocentric coordinates of the bodies for the current time.
     bodies = bodies.map {
@@ -53,15 +52,14 @@ for _ in 1...50 {
         precondition(lastNeighbors.count == neighbors.count)
 
         var changes = [(old: Double, new: Double, sep: Double)]()
-        let bodiesByID = Dictionary(uniqueKeysWithValues: bodies.map { ($0.id, $0) })
+        let bodiesByName = Dictionary(uniqueKeysWithValues: bodies.map { ($0.name, $0) })
 
         for index in lastNeighbors.indices {
             if lastNeighbors[index] != neighbors[index] {
 
-                let oldNeighbor = bodiesByID[lastNeighbors[index].id]!
+                let oldNeighbor = bodiesByName[lastNeighbors[index].name]!
                 let newNeighbor = neighbors[index]
                 separation = (oldNeighbor.position - newNeighbor.position).length
-
                 changes.append((old: lastDistances[index], new: distances[index],
                                 sep: separation))
             }

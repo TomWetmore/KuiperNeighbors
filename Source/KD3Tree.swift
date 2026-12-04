@@ -2,7 +2,7 @@
 //  KD3Tree.swift
 //
 //  Created by Thomas Wetmore on 7 September 2014.
-//  Last changed on 30 November 2026.
+//  Last changed on 4 December 2026.
 //
 /// This file implements KD3Tree, a three-dimensional KD tree that organizes Objects in 3-space.
 /// A KD3Tree partitions space by cycling through three dimensions. This allows efficient nearest-
@@ -40,7 +40,7 @@ typealias Point = Vector
 
 /// Protocol implemented by KD3Node Object.
 ///
-public protocol Positioned: Identifiable {
+public protocol Positioned {
 
     var name: String { get }  // Name of object.
     var position: Vector { get }  // Position of object.
@@ -48,19 +48,18 @@ public protocol Positioned: Identifiable {
 
 /// Node in a KD3Tree.
 ///
-private class KD3Node<Object: Positioned> : CustomStringConvertible where Object.ID == Int {
+private class KD3Node<Object: Positioned> : CustomStringConvertible {
 
 	let object: Object // Object this node holds.
     let axis: Int // Axis that splits this node's children.
     var left: KD3Node?  // Left child.
     var right: KD3Node? // Right child.
-    var id: Int { object.id }  // Id of this node.
     var name: String { object.name } // Name of this node.
     var position: Point { object.position } // Position of this node.
 
     /// Description of this KD3Node.
     var description: String {
-        "\(axis): \(name): \(id) \(position)"
+        "\(axis): \(name): \(position)"
     }
 
     /// Create a KD3Node with an Object and axis.
@@ -109,7 +108,7 @@ private class KD3Node<Object: Positioned> : CustomStringConvertible where Object
 
 /// Cartesian KD3Tree binary search trees.
 ///
-public class KD3Tree<Object: Positioned> : CustomStringConvertible where Object.ID == Int {
+public class KD3Tree<Object: Positioned> : CustomStringConvertible {
 
 	private var root: KD3Node<Object>? // Root of tree.
 	private(set) var visits = 0 // Number of nodes visited by the last tree operation.
@@ -155,7 +154,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible where Object.
 
 		var densities = [Int]()  // Number of KD3Nodes at each level.
 		if let root {
-			root.density(level: 1, densities: &densities)
+			root.density(level: 0, densities: &densities)
 		}
 		return densities
 	}
@@ -339,7 +338,7 @@ extension KD3Tree {
 		let axis = node.axis
 
 		let distance = (object.position - node.position).length
-		if node.object.id != object.id && distance < nearDistance {
+		if node.object.name != object.name && distance < nearDistance {
 			nearDistance = distance
 			near = node
 		}
@@ -354,9 +353,9 @@ extension KD3Tree {
 			one = node.right
 			two = node.left
 		}
-		nearestNeighbor(object: object, node: one, near: &near, nearDistance: &nearDistance) // More likely.
+		nearestNeighbor(object: object, node: one, near: &near, nearDistance: &nearDistance)
 		if let two = two, abs(objCoord - nodeCoord) < nearDistance {
-			nearestNeighbor(object: object, node: two, near: &near, nearDistance: &nearDistance) // Less likely.
+			nearestNeighbor(object: object, node: two, near: &near, nearDistance: &nearDistance)
 		}
 	}
 }
@@ -504,14 +503,17 @@ extension KD3Tree {
 	}
 }
 
-/// Extension with the instrumented nearestDifferentNeighbor family of methods.
+/// Extension with instrumented versions.
 ///
 extension KD3Tree {
 
-	// I. nearestNeighborTrace(points:nearVisits:farVisits:) returns the nearest Objects and their distances to an
-	// Array of Vectors. It also prints the traces of all searches. It also returns via reference the number of near
-	// visits and far visits made while finding the nearest objects.
-	func nearestNeighborTrace(points: [Vector], nearVisits: inout Int, farVisits: inout Int) -> ([Object], [Double]) {
+	/// I. Returns the nearest Objects and their distances to an Array of Points. It also
+	/// prints traces of the searches. It also returns via reference the number of near
+	/// visits and far visits made while finding the nearest objects.
+    ///
+	func nearestNeighborTrace(points: [Vector], nearVisits: inout Int, farVisits: inout Int)
+            -> ([Object], [Double]) {
+                
 		var nearObjects = [Object]()
 		var nearDistances = [Double]()
 		visits = 0
@@ -519,8 +521,8 @@ extension KD3Tree {
 		farVisits = 0
 		var trace = ""
 		for point in points {
+
 			let (object, distance) = nearestNeighborTrace(point: point, trace: &trace)!
-			//print("\(trace)")
 			nearVisits += self.nearVisits
 			farVisits += self.farVisits
 			nearObjects.append(object)
@@ -531,6 +533,7 @@ extension KD3Tree {
 
 	// III.
 	func nearestNeighborTrace(point: Vector, trace: inout String) -> (Object, Double)? {
+
 		var near: KD3Node<Object>? = nil
 		var nearDistance = Double.infinity
 		trace = ""
@@ -540,7 +543,8 @@ extension KD3Tree {
 		return (near!.object, nearDistance)
 	}
 
-    // V. nearensNeighborTrace(point:node:near:nearDist:side:trace) is the recursive helper that does the search.
+    /// V. Recursive helper that does the search.
+    ///
 	private func nearestNeighborTrace(point: Vector, node: KD3Node<Object>?, near: inout KD3Node<Object>?,
 									  nearDist: inout Double, trace: inout String) {
 		guard let node = node else { return }
