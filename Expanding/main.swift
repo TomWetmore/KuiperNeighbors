@@ -3,7 +3,7 @@
 //  Expanding
 //
 //  Created by Thomas Wetmore on 2 December 2026.
-//  Last changed on 2 December 2026.
+//  Last changed on 3 December 2026.
 //  Copyright © 2026 Deadends Software. All rights reserved.
 //
 
@@ -44,6 +44,7 @@ for _ in 1...50 {
     }
     // Get the nearest neighbor distances with means and medians.
     var visits = 0
+    var separation = 0.0
     let (neighbors, distances) = tree.nearestNeighbors(objects: bodies, visits: &visits)
     let (mean, median) = meanAndMedian(numbers: distances)
 
@@ -51,30 +52,24 @@ for _ in 1...50 {
 
         precondition(lastNeighbors.count == neighbors.count)
 
-        let same = zip(lastNeighbors, neighbors).reduce(into: 0) { count, pair in
-            if pair.0 == pair.1 {
-                count += 1
-            }
-        }
-
-
-        var result = (sameCount: 0, changes: [(old: Double, new: Double)]())
+        var changes = [(old: Double, new: Double, sep: Double)]()
+        let bodiesByID = Dictionary(uniqueKeysWithValues: bodies.map { ($0.id, $0) })
 
         for index in lastNeighbors.indices {
-            if lastNeighbors[index] == neighbors[index] {
-                result.sameCount += 1
-            } else {
-                result.changes.append((
-                    old: lastDistances[index],
-                    new: distances[index]
-                ))
+            if lastNeighbors[index] != neighbors[index] {
+
+                let oldNeighbor = bodiesByID[lastNeighbors[index].id]!
+                let newNeighbor = neighbors[index]
+                separation = (oldNeighbor.position - newNeighbor.position).length
+
+                changes.append((old: lastDistances[index], new: distances[index],
+                                sep: separation))
             }
         }
 
-        let comparison = result
-        print(comparison)
-
-        print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(visits); Same=\(same)")
+        print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(visits); Same=\(neighbors.count - changes.count)")
+        print(NeighborComparison(changes: changes))
+        print()
     }
 
     time = time + 1.0 // One time increment later.
@@ -83,5 +78,14 @@ for _ in 1...50 {
 }
 
 
+struct NeighborComparison: CustomStringConvertible {
 
+    var changes: [(old: Double, new: Double, sep: Double)] = []
 
+    var description: String {
+        let formattedChanges = changes.map { change in
+            "(old: \(change.old.format(4)), new: \(change.new.format(4)), sep: \(change.sep.format(4)))"
+        }
+        return "(changes: \(formattedChanges.joined(separator: ", ")))"
+    }
+}
