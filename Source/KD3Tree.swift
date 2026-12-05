@@ -174,7 +174,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
     }
 }
 
-/// Nearest neighbors to Points.
+/// Nearest Neighbor Objects to Points.
 ///
 extension KD3Tree {
 
@@ -187,7 +187,7 @@ extension KD3Tree {
         var distances: [Double] = []
         points.forEach {
 
-            if let (object, distance) = nearestNeighbor(point: $0) {
+            if let (object, distance) = searchNearestNeighbor(to: $0) {
                 objects.append(object)
                 distances.append(distance)
             }
@@ -195,8 +195,9 @@ extension KD3Tree {
         return (objects, distances)
     }
 
-    /// Return the nearest Object and distance to a point. If the point has the same
-    /// position as an Object that Object is returned.
+    /// Return the nearest Object and its distance to a Point. If the Point has the same
+    /// position as an Object that Object is returned. This version sets the number of visits
+    /// to zero when it starts.
     ///
     func nearestNeighbor(point: Point) -> (Object, Double)? {
 
@@ -204,6 +205,10 @@ extension KD3Tree {
         return searchNearestNeighbor(to: point)
     }
 
+    /// Return the nearest Object and its distance to a Point. If the point has the same
+    /// position as an Object that Object is returned. This version allows visits to
+    /// accumulate.
+    ///
     private func searchNearestNeighbor(to point: Point) -> (Object, Double)? {
 
         var near: KD3Node<Object>?
@@ -213,7 +218,8 @@ extension KD3Tree {
         return (near.object, nearDistance)
     }
 
-    /// Recursive helper that does nearest neighbor point search.
+    /// Recursive helper that does nearest neighbor to Point searches. It allows visits to
+    /// accumulate.
     ///
     private func nearestNeighbor(point: Point, node: KD3Node<Object>?, near: inout KD3Node<Object>?,
                                  nearDistance: inout Double) {
@@ -242,11 +248,12 @@ extension KD3Tree {
     }
 }
 
-/// Return the nearest Objects to Objects. If the Object is in the tree it is not returned.
+/// Return the nearest Objects to Objects. If the Object is in the tree its nearest neighbor,
+/// not itself, is returned.
 ///
 extension KD3Tree {
 
-    /// Return the nearest neighbors with distances of an Array of Objects.
+    /// Return the nearest neighbor Objects with their distances.
     ///
     func nearestNeighbors(objects: [Object]) -> ([Object], [Double]) {
 
@@ -255,7 +262,7 @@ extension KD3Tree {
         var distances: [Double] = []
 
         objects.forEach {
-            if let (neighbor, distance) = nearestNeighbor(object: $0) {
+            if let (neighbor, distance) = searchNearestNeighbor(to: $0) {
                 neighbors.append(neighbor)
                 distances.append(distance)
             }
@@ -263,20 +270,19 @@ extension KD3Tree {
         return (neighbors, distances)
     }
 
-    /// III. Return the nearest Object to an Object and its distance. If there is an Object
-    /// in the tree at the position it is returned.
+    /// Return the nearest neighbor Object to an Object with its distance. This version
+    /// starts the visit counter.
     ///
     func nearestNeighbor(object: Object) -> (Object, Double)? {
 
         visits = 0
-        return searchNearestNeighbor(object: object)
+        return searchNearestNeighbor(to: object)
     }
 
-    /// IV. Return the nearest Object and its distance to an Object, and return the number
-    /// of visits made to find the Object. If there is an Object in the tree at the position,
-    /// it is returned.
+    /// Return the nearest neighbor Object to an Object with its distance. This version allows
+    /// visits to accumulate.
     ///
-    func searchNearestNeighbor(object: Object) -> (Object, Double)? {
+    private func searchNearestNeighbor(to object: Object) -> (Object, Double)? {
 
         var near: KD3Node<Object>? = nil
         var nearDistance = Double.infinity
@@ -288,7 +294,7 @@ extension KD3Tree {
         return (near!.object, nearDistance)
     }
 
-    /// V. Recursive helper used to find nearest neighbor Objects.
+    /// Recursive helper used to find nearest neighbor Objects.
     ///
     private func nearestNeighbor(object: Object, node: KD3Node<Object>?,
                                  near: inout KD3Node<Object>?, nearDistance: inout Double) {
@@ -322,74 +328,11 @@ extension KD3Tree {
     }
 }
 
-/// Extension for the kNearestNeighbor Object methods.
+/// Extension of k nearest neighbor Objects.
 ///
-//extension KD3Tree {
-//
-//    /// I. kNearestNeighbors(objects:k) -- Array of Objects without visits.
-//    func kNearestNeighbors(objects: [Object], k: Int) -> [([Object], [Double])]? {
-//        visits = 0
-//        return kNearestNeighbors(objects: objects, k: k, visits: &visits)
-//    }
-//
-//    /// II. kNearestNeighbors(objects:k:visits) -- Array of Objects with visits.
-//    func kNearestNeighbors(objects: [Object], k: Int, visits: inout Int) -> [([Object], [Double])]? {
-//        self.visits = 0
-//        let results = objects.map { object in // Map each to its k nearest neighbors.
-//            kNearestNeighbors(object: object, k: k, visits: &visits)
-//        }
-//        visits = self.visits
-//        return results.isEmpty ? nil : results
-//    }
-//
-//    /// III. kNearestNeighbors(object:k:) -- Single Object without visits.
-//    func kNearestNeighbors(object: Object, k: Int) -> ([Object], [Double]) {
-//        var visits = 0
-//        return kNearestNeighbors(object: object, k: k, visits: &visits)
-//    }
-//
-//    /// IV. kNearestNeighbors(object:k:visits:) -- Single Object with visits.
-//    func kNearestNeighbors(object: Object, k: Int, visits: inout Int) -> ([Object], [Double]) {
-//        visits = 0
-//        var queue = KD3Queue<Object>(size: k)
-//        kNearestNeighbors(object: object, node: root, queue: &queue)
-//        return (queue.elements.map { $0.object }, queue.elements.map { $0.distance })
-//    }
-//
-//    /// V. Recursive helper used by kNearestNeighbors methods.
-//    ///
-//    private func kNearestNeighbors(object: Object, node: KD3Node<Object>?,
-//                                   queue: inout KD3Queue<Object>) {
-//
-//        guard let node else {
-//            return
-//        }
-//        visits += 1
-//        let axis = node.axis
-//
-//        let distance = (object.position - node.position).length
-//        if node.object.name != object.name {
-//            queue.insert(object: node.object, distance: distance)
-//        }
-//        let objCoord = object.position[axis]
-//        let nodeCoord = node.position[axis]
-//
-//        var one = node.left
-//        var two = node.right
-//        if object.position[axis] > node.position[axis] {
-//            one = node.right
-//            two = node.left
-//        }
-//        kNearestNeighbors(object: object, node: one, queue: &queue) // More likely side.
-//        if let two = two, abs(objCoord - nodeCoord) < queue.maxDistance {
-//            kNearestNeighbors(object: object, node: two, queue: &queue) // Less likely side.
-//        }
-//    }
-//}
-
 extension KD3Tree {
 
-    /// Find the k nearest neighbors for each object in the array.
+    /// Find the k nearest neighbors to the Objectes in an Array.
     func kNearestNeighbors(objects: [Object], k: Int) -> [([Object], [Double])]? {
 
         visits = 0

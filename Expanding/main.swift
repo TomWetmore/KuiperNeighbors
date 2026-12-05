@@ -3,7 +3,7 @@
 //  Expanding
 //
 //  Created by Thomas Wetmore on 2 December 2026.
-//  Last changed on 4 December 2026.
+//  Last changed on 5 December 2026.
 //
 
 import Foundation
@@ -64,7 +64,7 @@ for _ in 1...10 {
             }
         }
 
-        print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(visits); Same=\(neighbors.count - changes.count)")
+        print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(tree.visits); Same=\(neighbors.count - changes.count)")
         print(NeighborComparison(changes: changes))
         print()
     }
