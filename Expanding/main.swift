@@ -42,9 +42,8 @@ for _ in 1...10 {
         exit(1)
     }
     // Get the nearest neighbor distances with means and medians.
-    var visits = 0
     var separation = 0.0
-    let (neighbors, distances) = tree.nearestNeighbors(objects: bodies, visits: &visits)
+    let (neighbors, distances) = tree.nearestNeighbors(objects: bodies)
     let (mean, median) = meanAndMedian(numbers: distances)
 
     if lastNeighbors.count != 0 {
