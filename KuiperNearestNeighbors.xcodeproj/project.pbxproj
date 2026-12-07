@@ -9,9 +9,6 @@
 /* Begin PBXBuildFile section */
 		2672E4E630C62A8500563570 /* libLibrary.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2672E4D830C611EB00563570 /* libLibrary.a */; };
 		2672E4F630C632F400563570 /* libLibrary.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2672E4D830C611EB00563570 /* libLibrary.a */; };
-		2681358330B3494500C9468D /* distant22112026.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2681358230B3494100C9468D /* distant22112026.txt */; };
-		268B14592D380D0F0095EA8F /* Notes.md in Resources */ = {isa = PBXBuildFile; fileRef = 268B14582D380CF50095EA8F /* Notes.md */; };
-		268B145D2D380E8E0095EA8F /* distant01152025.txt in Resources */ = {isa = PBXBuildFile; fileRef = 268B145C2D380E750095EA8F /* distant01152025.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,14 +54,6 @@
 		266113D32D54685000B592F1 /* readme.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = readme.md; sourceTree = "<group>"; };
 		2672E4BB30C092D400563570 /* Expanding */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Expanding; sourceTree = BUILT_PRODUCTS_DIR; };
 		2672E4D830C611EB00563570 /* libLibrary.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libLibrary.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		2681358230B3494100C9468D /* distant22112026.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant22112026.txt; sourceTree = "<group>"; };
-		2681358430B75E6400C9468D /* distant12232023.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant12232023.txt; sourceTree = "<group>"; };
-		2681358530B75E6400C9468D /* distant12302020.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant12302020.txt; sourceTree = "<group>"; };
-		2681358630B75E6400C9468D /* distant25112026.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant25112026.txt; sourceTree = "<group>"; };
-		2681358730B75E6400C9468D /* KD3TreeOutline.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = KD3TreeOutline.txt; sourceTree = "<group>"; };
-		268B14582D380CF50095EA8F /* Notes.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Notes.md; sourceTree = "<group>"; };
-		268B145A2D380D800095EA8F /* Format.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Format.txt; sourceTree = "<group>"; };
-		268B145C2D380E750095EA8F /* distant01152025.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = distant01152025.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -91,9 +80,23 @@
 		2672E4F330C6327600563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				BruteForce.swift,
 				main.swift,
 				Support.swift,
+			);
+			target = 2672E4BA30C092D400563570 /* Expanding */;
+		};
+		2672E50330C635F500563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				distant01152025.txt,
+				distant22112026.txt,
+			);
+			target = 2618EC9E19A6670300F66700 /* KuiperNearestNeighbors */;
+		};
+		2672E53130C7123100563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				BruteForce.swift,
 			);
 			target = 2672E4BA30C092D400563570 /* Expanding */;
 		};
@@ -101,8 +104,10 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		2672E4BC30C092D400563570 /* Expanding */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Expanding; sourceTree = "<group>"; };
-		2672E4D230C6115100563570 /* Library */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2672E4DD30C6120700563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Library; sourceTree = "<group>"; };
+		2672E4D230C6115100563570 /* KuiperLib */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2672E53130C7123100563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2672E4DD30C6120700563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = KuiperLib; sourceTree = "<group>"; };
 		2672E4EA30C6327000563570 /* Testing */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2672E4F230C6327600563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2672E4F330C6327600563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Testing; sourceTree = "<group>"; };
+		2672E4FF30C635F400563570 /* DistantFiles */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2672E50330C635F500563570 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = DistantFiles; sourceTree = "<group>"; };
+		2672E54230C715D800563570 /* Other */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Other; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,10 +140,11 @@
 		2618EC9619A6670300F66700 = {
 			isa = PBXGroup;
 			children = (
+				2672E54230C715D800563570 /* Other */,
 				2672E4EA30C6327000563570 /* Testing */,
-				2672E4D230C6115100563570 /* Library */,
+				2672E4D230C6115100563570 /* KuiperLib */,
 				266113D32D54685000B592F1 /* readme.md */,
-				262E5779285E164800E13E5E /* Resources */,
+				2672E4FF30C635F400563570 /* DistantFiles */,
 				2672E4BC30C092D400563570 /* Expanding */,
 				2672E4E530C62A8500563570 /* Frameworks */,
 				2618ECA019A6670300F66700 /* Products */,
@@ -153,21 +159,6 @@
 				2672E4D830C611EB00563570 /* libLibrary.a */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		262E5779285E164800E13E5E /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				2681358430B75E6400C9468D /* distant12232023.txt */,
-				2681358530B75E6400C9468D /* distant12302020.txt */,
-				2681358630B75E6400C9468D /* distant25112026.txt */,
-				2681358730B75E6400C9468D /* KD3TreeOutline.txt */,
-				2681358230B3494100C9468D /* distant22112026.txt */,
-				268B145C2D380E750095EA8F /* distant01152025.txt */,
-				268B145A2D380D800095EA8F /* Format.txt */,
-				268B14582D380CF50095EA8F /* Notes.md */,
-			);
-			path = Resources;
 			sourceTree = "<group>";
 		};
 		2672E4E530C62A8500563570 /* Frameworks */ = {
@@ -224,7 +215,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				2672E4BC30C092D400563570 /* Expanding */,
-				2672E4D230C6115100563570 /* Library */,
+				2672E4D230C6115100563570 /* KuiperLib */,
 				2672E4EA30C6327000563570 /* Testing */,
 			);
 			name = Expanding;
@@ -302,9 +293,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2681358330B3494500C9468D /* distant22112026.txt in Resources */,
-				268B145D2D380E8E0095EA8F /* distant01152025.txt in Resources */,
-				268B14592D380D0F0095EA8F /* Notes.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
