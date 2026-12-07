@@ -11,7 +11,7 @@ import Foundation
 extension Double {
 
     /// Format a Double to a give number of decimal digits.
-    func format(_ digits: Int) -> String {
+    public func format(_ digits: Int) -> String {
 
         String(format: "%.\(digits)f", self)
     }
@@ -54,21 +54,21 @@ let massOfNeptune = 1.0242e26  // kilograms
 
 /// Convert degrees to radians.
 ///
-func degreesToRadians (_ degrees: Double) -> Double {
-    
+public func degreesToRadians (_ degrees: Double) -> Double {
+
     degrees*piDividedBy180
 }
 
 /// Convert radians to degrees.
 ///
-func radiansToDegrees (radians: Double) -> Double {
+public func radiansToDegrees (radians: Double) -> Double {
 
     radians/piDividedBy180
 }
 
 /// Formatted time for labelling logs.
 ///
-func logTime() -> String {
+public func logTime() -> String {
 
     let d = Date()
     let df = DateFormatter()

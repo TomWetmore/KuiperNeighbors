@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import Library
 
 print("\(logTime()): Starting program.")
 

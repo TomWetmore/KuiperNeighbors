@@ -8,6 +8,8 @@
 
 import Foundation
 
+#error("Checking which AstroTime.swift Library compiles")  
+
 /// Date and time used in astronomical computation.
 ///
 public struct AstroTime : CustomStringConvertible, Comparable {
@@ -131,7 +133,7 @@ public struct AstroTime : CustomStringConvertible, Comparable {
 
     /// Return AstroTime of the current time.
     ///
-    static func now () -> AstroTime {
+    static public func now () -> AstroTime {
 
         let date = Date()
         var calendar = Calendar(identifier: .gregorian)

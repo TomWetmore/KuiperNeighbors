@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Library
 
 /// Read an MPC orbital file and return the Array of AstroBodies extracted.
 ///

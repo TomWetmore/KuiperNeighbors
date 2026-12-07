@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Library
 
 // Program switches.
 let logging = true

@@ -255,7 +255,7 @@ extension KD3Tree {
 
     /// Return the nearest neighbor Objects with their distances.
     ///
-    func nearestNeighbors(objects: [Object]) -> ([Object], [Double]) {
+    public func nearestNeighbors(objects: [Object]) -> ([Object], [Double]) {
 
         visits = 0
         var neighbors: [Object] = []
@@ -605,7 +605,7 @@ private class SortQueue<Object> {
 
 /// Return the mean and median of an array of Doubles.
 ///
-func meanAndMedian(numbers: [Double]) -> (average: Double, median: Double) {
+public func meanAndMedian(numbers: [Double]) -> (average: Double, median: Double) {
 
     guard numbers.count > 0 else {
         return (0.0, 0.0)
