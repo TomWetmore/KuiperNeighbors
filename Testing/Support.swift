@@ -13,11 +13,11 @@ import KuiperLib
 
 /// Read an MPC orbital file and return the Array of AstroBodies extracted.
 ///
-func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) -> [AstroBody] {
+func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [AstroBody] {
 
 	print("===================================================")
 	print("\(logTime()): GETTING ASTROBODIES FROM MPC FILE: \(path)")
-	var bodies: [AstroBody] = getMPCBodiesFrom(path: path)
+	var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
 	if logging {print("\(logTime()): Read \(bodies.count) bodies from the file.")}
 	// Filter bodies by orbital elements range.
 	var (minLength, maxLength, maxInclination) = (0.0, 1000.0, degreesToRadians(90)) // For Kuiper belt
@@ -29,19 +29,15 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) -> [AstroBody] {
 		$0.semimajorAxis >= minLength && $0.semimajorAxis <= maxLength &&
 		$0.inclination <= maxInclination
 	}
+
 	if logging { print("\(logTime()): There are \(bodies.count) filtered bodies") }
 	// Compute and set the heliocentric coordinates for the bodies.
 	if logging { print("\(logTime()): Computing heliocentric coordinates for \(time).") }
-	bodies = bodies.map {
-		var body = $0
-		body.setHeliocentric(time: time)
-		return bodybodies = bodies.map {
-            var body = $0
-            body.setHeliocentric(time: time)
-            return body
-        }
-	}
-	return bodies
+    return bodies.map { original in
+        var body = original
+        body.setHeliocentric(time: time)
+        return body
+    }
 }
 
 /// Create a balanced KD3Tree<AstroBody> from an Array of AstroBodies.

@@ -2,11 +2,13 @@
 //  main.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 1 December 2026.
+//  Last changed on 8 December 2026.
 //
 
 import Foundation
-import Library
+import KuiperLib
+
+typealias Point = Vector
 
 // Program switches.
 let logging = true
@@ -43,23 +45,25 @@ let checkNearestByObjects = true
 let checkTwoNearestByPoints = true
 let checkTwoNearestByObjects = true
 let runDevelopmentTestsFlag = false
-let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant25112026.txt"
+let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
 
-testMain() // According to ChatGPT, I don't have to call a main function like this.
-func main() {
+try testMain() // According to ChatGPT, I don't have to call a main function like this.
+func main() throws {
 
 	let time = AstroTime.now()
-	let bodies = getAstroBodiesFromMPCFile(path, time: time)
+	let bodies = try getAstroBodiesFromMPCFile(path, time: time)
 	let tree = createBalancedTree(bodies)
-	var visits = 0
-	let (neighbors, distances) = tree!.nearestNeighbors(objects: bodies, visits: &visits)
+	//var visits = 00
+	let (neighbors, distances) = tree!.nearestNeighbors(objects: bodies)
 	if bodies.count != neighbors.count { print("\(logTime()): Failure: number of bodies != number of neighbors.") }
 	let (mean, median) = meanAndMedian(numbers: distances)
-	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
+    print(
+        "\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(tree!.visits)"
+    )
 }
 
 // This is the "old" main program.
-func testMain() {
+func testMain() throws {
 
     print("================================================")
     printWithLog("STARTING ORIGINAL TEST PROGRAM")
@@ -74,7 +78,7 @@ func testMain() {
     }
 
 	// Get the Array of AstroBodies from the MPC text file.
-	var bodies = getAstroBodiesFromMPCFile(path, time: time)
+	var bodies = try getAstroBodiesFromMPCFile(path, time: time)
 
 	// Filter AstroBodies by randomly removing a fraction.
 	if useRandomFilter { ramdonFilter(&bodies) }
@@ -118,7 +122,7 @@ func testMain() {
 	print("\(logTime()): CHECKING NEAREST NEIGHBORS BY POINT.")
 	visits = 0
 	let points = bodies.map { $0.position }
-	let (pntNeighbors, pntDistances) = tree.nearestNeighbors(points: points, visits: &visits)
+    let (pntNeighbors, pntDistances) = tree.nearestNeighbors(points: points)
 	if pntNeighbors == bodies { print("\(logTime()): Sucess: all bodies are their own nearest neighbor.") }
 	else { print("\(logTime()): Error: some bodies are not their own nearest neighbor.") }
 	if pntDistances.allSatisfy({$0 == 0.0}) { print("\(logTime()): Success: all point distances are 0.0") }
@@ -128,7 +132,7 @@ func testMain() {
 	print("===================================================")
 	print("\(logTime()): CHECKING NEAREST NEIGHBORS BY OBJECT.")
 	visits = 0
-	let (objNeighbors, objDistances) = tree.nearestNeighbors(objects: bodies, visits: &visits)
+	let (objNeighbors, objDistances) = tree.nearestNeighbors(objects: bodies)
 	if bodies.count != objNeighbors.count { print("\(logTime()): Failure: number of bodies != number of neighbors.") }
 	if nearBodies == objNeighbors { print("\(logTime()): Success: all neighbors match brute force neighbors.") }
 	else { print("\(logTime()): Failure: some neighbbors do not match brute force neighbors.") }
@@ -141,7 +145,7 @@ func testMain() {
 	print("===================================================")
 	print("\(logTime()): CHECKING NEAREST TWO NEIGHBORS BY OBJECT.")
 	visits = 0
-	var results = tree.kNearestNeighbors(objects: bodies, k: 2, visits: &visits)!
+	var results = tree.kNearestNeighbors(objects: bodies, k: 2)!
 	var firstBodies = results.map { $0.0.first! }
 	if firstBodies == nearBodies { print("\(logTime()): Success: all first neighbors match brute force neighbors.") }
 	else { print("\(logTime()): Failure: some first neighbors do not match brute force neighbors.") }
@@ -156,7 +160,7 @@ func testMain() {
 	print("===================================================")
 	print("\(logTime()): CHECKING NEAREST TWO NEIGHBORS BY POINT.")
 	visits = 0
-	results = tree.kNearestNeighbors(points: points, k: 2, visits: &visits)!
+	results = tree.kNearestNeighbors(points: points, k: 2)!
 	firstBodies = results.map { $0.0.first!}
 	firstDistances = results.map {$0.1.first!}
 	// firstBodies should be the same as bodies.
@@ -178,14 +182,14 @@ func testMain() {
 	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
 
 	// Generate the traces.
-	print("===================================================")
-	print("\(logTime()): RUN NEAREST NEIGHBOR TRACE.")
-	var nearVisits = 0
-	var farVisits = 0
-	let (_, traceDistances) = tree.nearestNeighborTrace(points: points, nearVisits: &nearVisits, farVisits: &farVisits)
-	(mean, median) = meanAndMedian(numbers: traceDistances)
-	print("\(logTime()): Number of comparisons: \(nearVisits + farVisits) (near: \(nearVisits), far: \(farVisits)).")
-	print("\(logTime()): Trace: mean = \(mean.format(9)); median = \(median.format(9))")
+//	print("===================================================")
+//	print("\(logTime()): RUN NEAREST NEIGHBOR TRACE.")
+//	var nearVisits = 0
+//	var farVisits = 0
+//	let (_, traceDistances) = tree.nearestNeighborTrace(points: points, nearVisits: &nearVisits, farVisits: &farVisits)
+//	(mean, median) = meanAndMedian(numbers: traceDistances)
+//	print("\(logTime()): Number of comparisons: \(nearVisits + farVisits) (near: \(nearVisits), far: \(farVisits)).")
+//	print("\(logTime()): Trace: mean = \(mean.format(9)); median = \(median.format(9))")
 
 	//--------------------------- CLEAN UP BELOW ----------------------------
 	// Sort the distances and remove duplicates.
@@ -334,7 +338,7 @@ func randomFilter(fraction: Double) -> Bool {
 fileprivate func showObjects(_ time: AstroTime, _ bodies: [AstroBody]) {
 	print("\n\(logTime()): Bodies processed with positions and distances at time \(time):")
 	for body in bodies {
-        print("\(logTime()): \(body.id) \(body.name) at \(body.position), distance \(body.position.length.format(2))",
+        print("\(logTime()): \(body.name) at \(body.position), distance \(body.position.length.format(2))",
 			  terminator:"")
 		print(", semimajor axis \(body.semimajorAxis.format(2))")
 	}

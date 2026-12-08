@@ -11,7 +11,7 @@ import Foundation
 /// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
 /// validate the KD3Tree algorithm. Requires bodies to have Positions.
 ///
-func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int) ->
+public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int) ->
         (neighbors: [Object], distances: [Double]) {
 
     var nearBodies = [Object]() // Nearest neighbors.

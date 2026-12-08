@@ -2,16 +2,16 @@
 //  AstroBody.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 4 December 2026.
+//  Last changed on 8 December 2026.
 //
 
-import Darwin // For math functions.
+import Foundation
 
 ///  Heliocentric gravitational constant in years and AU.
 let hgc_year_au = heliocentricGravitationalConstant*pow(secondsPerYear, 2.0)/pow(astronomicalUnit, 3.0);
 
-/// An AstroBodiy represents an object in the Solar System that orbits the sun. They can be
-/// used in different contexts, so not all properties are needed in all applications.
+/// An AstroBodiy represents an object in the Solar System that orbits the sun. Not all
+/// properties are needed in every application.
 ///
 public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
 
@@ -56,7 +56,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
         return buffer
     }
 
-    /// Equality is based on the name property.
+    /// Equality uses the name property.
     ///
 	public static func == (lhs: AstroBody, rhs: AstroBody) -> Bool {
 		return lhs.name == rhs.name
@@ -164,7 +164,7 @@ func meanToTrueAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
 
 /// Convert eccentric anomaly to true anomaly.
 ///
-func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
+public func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
     2.0*atan2(sin(eccentricAnomaly/2.0)*sqrt(1.0 + eccentricity),
                      cos(eccentricAnomaly/2.0)*sqrt(1.0 - eccentricity));
 }
@@ -373,7 +373,7 @@ func normalizedOrbitalAngle(_ angle: Double) -> Double {
 
 /// Convert true anomaly to eccentric anomaly for an ellipse.
 ///
-func trueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+public func trueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
 
     precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
                  "Eccentricity must describe an ellipse.")
@@ -385,7 +385,7 @@ func trueToEccentricAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double
 
 /// Convert eccentric anomaly to mean anomaly for an ellipse.
 ///
-func eccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
+public func eccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
 
     precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
                  "Eccentricity must describe an ellipse.")
@@ -396,7 +396,7 @@ func eccentricToMeanAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> D
 
 /// Convert true anomaly to mean anomaly for an ellipse.
 ///
-func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
+public func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
 
     let eccentricAnomaly = trueToEccentricAnomaly(trueAnomaly: trueAnomaly,
                                                   eccentricity: eccentricity)
@@ -408,7 +408,7 @@ func trueToMeanAnomaly(trueAnomaly: Double, eccentricity: Double) -> Double {
 /// for an ellipse. It uses Newton's method within a bracket. If a Newton step leaves
 /// the bracket, use its midpoint instead.
 ///
-func meanToEccentricAnomaly(meanAnomaly: Double, eccentricity: Double) -> Double {
+public func meanToEccentricAnomaly(meanAnomaly: Double, eccentricity: Double) -> Double {
 
     precondition(eccentricity.isFinite && eccentricity >= 0 && eccentricity < 1,
                  "Eccentricity must describe an ellipse.")

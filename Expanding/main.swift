@@ -14,7 +14,7 @@ print("\(logTime()): Starting program.")
 let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
 var time = AstroTime.now()
 
-var bodies: [AstroBody] = getMPCBodiesFrom(path: path)
+var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
 print("\(logTime()): Read \(bodies.count) AstroBodies from \(path)")
 
 // Filter out certain bodies.

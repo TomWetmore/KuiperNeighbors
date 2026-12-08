@@ -14,6 +14,11 @@
 			<key>orderHint</key>
 			<integer>1</integer>
 		</dict>
+		<key>Testing.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
+		</dict>
 	</dict>
 	<key>SuppressBuildableAutocreation</key>
 	<dict>
@@ -23,6 +28,11 @@
 			<true/>
 		</dict>
 		<key>2681BEFF30C82A6F008868D6</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>26D7F1ED30C866B000F86FC3</key>
 		<dict>
 			<key>primary</key>
 			<true/>

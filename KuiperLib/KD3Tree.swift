@@ -36,7 +36,7 @@
 // SortQueueElement<Object> -- Private class used by the balancedTree function.
 // SortQueue<Object> -- Private class used by the balancedTree function.
 
-typealias Point = Vector
+public typealias Point = Vector
 
 /// Protocol implemented by KD3Node Object.
 ///
@@ -133,7 +133,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
     /// Create a KD3Tree from an array of Objects. For balanced trees the array must be
     /// presorted.
     ///
-    init(objects: [Object]) {
+    public init(objects: [Object]) {
 
         objects.forEach { self.insert($0) }
     }
@@ -180,7 +180,7 @@ extension KD3Tree {
 
     /// Return the nearest Objects and distances for every Point in an Array of Points.
     ///
-    func nearestNeighbors(points: [Point]) -> ([Object], [Double]) {
+    public func nearestNeighbors(points: [Point]) -> ([Object], [Double]) {
 
         visits = 0
         var objects: [Object] = []
@@ -199,7 +199,7 @@ extension KD3Tree {
     /// position as an Object that Object is returned. This version sets the number of visits
     /// to zero when it starts.
     ///
-    func nearestNeighbor(point: Point) -> (Object, Double)? {
+    public func nearestNeighbor(point: Point) -> (Object, Double)? {
 
         visits = 0
         return searchNearestNeighbor(to: point)
@@ -333,7 +333,7 @@ extension KD3Tree {
 extension KD3Tree {
 
     /// Find the k nearest neighbors to the Objectes in an Array.
-    func kNearestNeighbors(objects: [Object], k: Int) -> [([Object], [Double])]? {
+    public func kNearestNeighbors(objects: [Object], k: Int) -> [([Object], [Double])]? {
 
         visits = 0
         let results = objects.map { object in
@@ -343,7 +343,7 @@ extension KD3Tree {
     }
 
     /// Find the k nearest neighbors for one object.
-    func kNearestNeighbors(object: Object, k: Int) -> ([Object], [Double]) {
+    public func kNearestNeighbors(object: Object, k: Int) -> ([Object], [Double]) {
         
         visits = 0
         return searchKNearestNeighbors(to: object, k: k)
@@ -394,7 +394,7 @@ extension KD3Tree {
 
     /// Return the k-nearest Objects with distances to an Array of Points.
     ///
-    func kNearestNeighbors(points: [Point], k: Int) -> [([Object], [Double])]? {
+    public func kNearestNeighbors(points: [Point], k: Int) -> [([Object], [Double])]? {
 
         precondition(k > 0, "k must be greater than 0")
         visits = 0
@@ -404,7 +404,7 @@ extension KD3Tree {
 
     /// Return the k-nearest Objects with distances to a Point.
     ///
-    func kNearestNeighbors(point: Point, k: Int) -> ([Object], [Double])? {
+    public func kNearestNeighbors(point: Point, k: Int) -> ([Object], [Double])? {
 
         precondition(k > 0, "k must be greater than 0")
         visits = 0
