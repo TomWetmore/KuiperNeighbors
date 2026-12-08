@@ -15,9 +15,9 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2672E4BA30C092D400563570"
+               BlueprintIdentifier = "2681BEFF30C82A6F008868D6"
                BuildableName = "Expanding"
-               ReferencedContainer = "container:KuiperNearestNeighbors.xcodeproj">
+               ReferencedContainer = "container:KuiperNeighbors.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "2672E4BA30C092D400563570"
+            BlueprintIdentifier = "2681BEFF30C82A6F008868D6"
             BuildableName = "Expanding"
-            ReferencedContainer = "container:KuiperNearestNeighbors.xcodeproj">
+            ReferencedContainer = "container:KuiperNeighbors.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -61,9 +61,9 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "2672E4BA30C092D400563570"
+            BlueprintIdentifier = "2681BEFF30C82A6F008868D6"
             BuildableName = "Expanding"
-            ReferencedContainer = "container:KuiperNearestNeighbors.xcodeproj">
+            ReferencedContainer = "container:KuiperNeighbors.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

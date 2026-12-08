@@ -3,7 +3,7 @@
 //  KuiperNearestNeighbors
 //
 //  Created by Thomas Wetmore on 24 January 2025.
-//  Last changed on 24 November 2026.
+//  Last changed on 8 December 2026.
 //
 
 import Foundation
@@ -23,7 +23,7 @@ func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int) ->
         var nearestDistance = Double.infinity
         var nearestBody: Object? = nil
         for candidate in objects {
-            if target.id != candidate.id {
+            if target.name != candidate.name {
                 visits += 1
                 let distance = (target.position - candidate.position).length
                 if distance < nearestDistance {

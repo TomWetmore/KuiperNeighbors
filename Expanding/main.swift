@@ -3,15 +3,15 @@
 //  Expanding
 //
 //  Created by Thomas Wetmore on 2 December 2026.
-//  Last changed on 5 December 2026.
+//  Last changed on 8 December 2026.
 //
 
 import Foundation
-import Library
+import KuiperLib
 
 print("\(logTime()): Starting program.")
 
-let path = "/Users/ttw4/Desktop/Development/Swift/KuiperNeighbors/Resources/distant25112026.txt"
+let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
 var time = AstroTime.now()
 
 var bodies: [AstroBody] = getMPCBodiesFrom(path: path)

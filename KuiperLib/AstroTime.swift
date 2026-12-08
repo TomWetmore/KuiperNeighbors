@@ -3,12 +3,10 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 29 November 2026.
+//  Last changed on 8 December 2026.
 //
 
 import Foundation
-
-#error("Checking which AstroTime.swift Library compiles")  
 
 /// Date and time used in astronomical computation.
 ///

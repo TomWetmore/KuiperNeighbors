@@ -2,7 +2,7 @@
 //  KD3Tree.swift
 //
 //  Created by Thomas Wetmore on 7 September 2014.
-//  Last changed on 5 December 2026.
+//  Last changed on 8 December 2026.
 //
 /// This file implements KD3Tree, a three-dimensional KD tree that organizes Objects in 3-space.
 /// A KD3Tree partitions space by cycling through three dimensions. This allows efficient nearest-
@@ -113,7 +113,7 @@ private class KD3Node<Object: Positioned> : CustomStringConvertible {
 public class KD3Tree<Object: Positioned> : CustomStringConvertible {
 
     private var root: KD3Node<Object>? // Root of tree.
-    private(set) var visits = 0 // Number of nodes visited by the last tree operation.
+    public private(set) var visits = 0 // Number of nodes visited by the last tree operation.
     private(set) var nearVisits = 0 // Number of near side visits.
     private(set) var farVisits = 0  // Number of far side visits.
                                     //private(set) var trace = ""  // Latest search trace.
@@ -152,7 +152,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
     /// Density of this KD3Tree shown as the number of KD3Nodes at each level distance from
     /// the root. For balanced trees the values are powers of two until the deepest level.
     ///
-    func density() -> [Int] {
+    public func density() -> [Int] {
 
         var densities = [Int]()  // Number of KD3Nodes at each level.
         if let root {
@@ -163,7 +163,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
 
     /// The number of KD3Nodes in this KD3Tree.
     ///
-    func count() -> Int {
+    public func count() -> Int {
 
         func count(node: KD3Node<Object>?) -> Int {
             guard let node = node else { return 0 }
