@@ -3,7 +3,7 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 29 November 2026.
+//  Last changed on 8 December 2026.
 //
 
 import Darwin // sqrt.
@@ -119,4 +119,14 @@ public func / (vector: Vector, scalar: Double) -> Vector {
 public func / (scalar: Double, vector: Vector) -> Vector {
 
     Vector(x: vector.x/scalar, y: vector.y/scalar, z: vector.z/scalar)
+}
+
+/// Vector equality.
+public func == (_ lhs: Vector, _ rhs: Vector) -> Bool {
+    return lhs.x == rhs.x && lhs.y == rhs.y && lhs.z == rhs.z
+}
+
+/// Vector inequality.
+public func != (_ lhs: Vector, _ rhs: Vector) -> Bool {
+    return lhs.x != rhs.x || lhs.y != rhs.y || lhs.z != rhs.z
 }

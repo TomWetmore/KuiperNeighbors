@@ -12,14 +12,17 @@ typealias Point = Vector
 
 // Program switches.
 let logging = true
+let useRandomFilter = true
+let randomFilterFraction = 0.02
 let getBruteForceBodies = false // Brute force distances used as ground truth for the the others.
 let getObservationBias = false
 let buildBalancedTree = true
 let buildUnbalancedTree = true
 let useBalancedTree = true
 let useUnbalancedTree = false
-let showBalancedTree = true
-let showUnbalancedTree = true
+let showDensitiies = false
+let showBalancedTree = false
+let showUnbalancedTree = false
 let showObjectsAndPositions = true
 let showBruteForceDistances = false
 let runUnitTests = false
@@ -34,8 +37,7 @@ let secondNearestNeighborCheck = true
 let differentNearestNeighborCheck = true // NOT USED ANYMORE; NEEDS RESOLUTION.
 let findNumberOfPairs = true
 let compareNearestNeighborMethods = true
-let useRandomFilter = false
-let randomFilterFraction = 0.06
+
 let showTreeDensities = false
 let treeSearchTracing = false
 let keplerComplain = true
@@ -48,27 +50,13 @@ let runDevelopmentTestsFlag = false
 let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
 
 try testMain() // According to ChatGPT, I don't have to call a main function like this.
-func main() throws {
 
-	let time = AstroTime.now()
-	let bodies = try getAstroBodiesFromMPCFile(path, time: time)
-	let tree = createBalancedTree(bodies)
-	//var visits = 00
-	let (neighbors, distances) = tree!.nearestNeighbors(objects: bodies)
-	if bodies.count != neighbors.count { print("\(logTime()): Failure: number of bodies != number of neighbors.") }
-	let (mean, median) = meanAndMedian(numbers: distances)
-    print(
-        "\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(tree!.visits)"
-    )
-}
-
-// This is the "old" main program.
 func testMain() throws {
 
     print("================================================")
-    printWithLog("STARTING ORIGINAL TEST PROGRAM")
+    printWithLog("STARTING TEST PROGRAM")
 
-	// Use the current time as the epoch for orbital calculations.
+	// Use the current time as test epoch.
 	let time: AstroTime = AstroTime.now()
 
 	// Run various tests left over from development.
@@ -79,9 +67,12 @@ func testMain() throws {
 
 	// Get the Array of AstroBodies from the MPC text file.
 	var bodies = try getAstroBodiesFromMPCFile(path, time: time)
+    print("\(logTime()): Read \(bodies.count) from \(path)")
 
 	// Filter AstroBodies by randomly removing a fraction.
-	if useRandomFilter { ramdonFilter(&bodies) }
+	if useRandomFilter {
+        randomFilter(&bodies)
+    }
 
 	// Show coordinates of Pluto as sanity check on the setHeliocentric function.
 	if showPlutoXYZ { showPluto(bodies) }
@@ -91,6 +82,8 @@ func testMain() throws {
 
 	// Find difference between radius vectors and semimajor axes. This shows observation bias.
 	if getObservationBias { observationBias(bodies) }
+
+    // CREATE BALANCED AND UNBALANCED TREES AND SHOW THEIR DENSITIES.
 
 	// Create balanced KD3Tree.
 	let balanced = createBalancedTree(bodies)
@@ -103,43 +96,90 @@ func testMain() throws {
 	let treeType = useBalancedTree ? "balanced" : "unbalanced"
 	print("\(logTime()): Using the \(treeType) tree.")
 
-	// Use brute force to get nearest neighbors and their distances.
+	// Use Brute Force to get Nearest Neighbor Objects and Distances.
 	print("===================================================")
-	print("\(logTime()): FIND BRUTE FORCE NEAREST NEIGHBORS AND DISTANCES.")
+	print("\(logTime()): FIND BRUTE FORCE NEAREST OBJECTS AND DISTANCES.")
+    print("===================================================")
 	var visits = 0
-	let (nearBodies, nearDistances) = bruteForce(objects: bodies, visits: &visits)
-	var (mean, median) = meanAndMedian(numbers: nearDistances)
+	let (bForceBodies, bForceDistances) = bruteForce(objects: bodies, visits: &visits)
+	var (mean, median) = meanAndMedian(numbers: bForceDistances)
 	print("\(logTime()): Brute force: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
 
-	// Run the new brute force function.
-//	print("===================================================")
-//	print("\(logTime()): NEW NEW FIND BRUTE FORCE NEAREST NEIGHBORS AND DISTANCES.")
-//	let bfnResults = bruteForceKNearestNeighbors(objects: bodies, k: 2)
-//	print("\(logTime()): Finished the new brute force works.")
+    // Use the KD3Tree to get NearestNeighbor Objects and Distances.
+    print("===================================================")
+    print("\(logTime()): FIND KD3TREE NEAREST OBJECTS AND DISTANCES.")
+    print("===================================================")
+    visits = 0
+    let (objNeighbors, objDistances) = tree.nearestNeighbors(objects: bodies)
+    if bodies.count != objNeighbors.count {
+        print("\(logTime()): Failure: number of bodies != number of neighbors.")
+    }
+    if bForceBodies == objNeighbors {
+        print("\(logTime()): Success: all neighbors match brute force neighbors.")
+    }
+    else {
+        print("\(logTime()): Failure: some neighbbors do not match brute force neighbors.")
+    }
+    if objDistances == bForceDistances {
+        print("\(logTime()): Success: all object distances match brute force distances.")
+    }
+    else {
+        print("\(logTime()): Failure: some object distances do not match brute force distances.")
+    }
+    (mean, median) = meanAndMedian(numbers: objDistances)
+    print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(tree.visits)")
 
-	// Find nearest neighbors using nearestNeighbor(point:) and check that it is itself.
+    // USE BRUTE FORCE TO GET THE NEAREST NEIGHBOR POINTS.
+    print("===================================================")
+    print("\(logTime()): FIND BRUTE FORCE NEAREST POINTS AND DISTANCES.")
+    print("===================================================")
+    visits = 0
+    let points = bodies.map { $0.position }
+    let (bForcePoints, bForcePointDistances) = bruteForce(points: points, visits: &visits)
+    (mean, median) = meanAndMedian(numbers: bForcePointDistances)
+    print("\(logTime()): Brute force: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
+
+	// Find Nearest Neighbor Points and check that the Points are themselves.
 	print("===================================================")
-	print("\(logTime()): CHECKING NEAREST NEIGHBORS BY POINT.")
+	print("\(logTime()): FIND KD3TREE NEAREST POINTS AND DISTANCES.")
+    print("===================================================")
 	visits = 0
-	let points = bodies.map { $0.position }
     let (pntNeighbors, pntDistances) = tree.nearestNeighbors(points: points)
-	if pntNeighbors == bodies { print("\(logTime()): Sucess: all bodies are their own nearest neighbor.") }
-	else { print("\(logTime()): Error: some bodies are not their own nearest neighbor.") }
-	if pntDistances.allSatisfy({$0 == 0.0}) { print("\(logTime()): Success: all point distances are 0.0") }
-	else { print("\(logTime()): Error: some point distances are not 0.0") }
+	if pntNeighbors == bodies {
+        print("\(logTime()): Sucess: all bodies are their own nearest neighbor.")
+    }
+	else {
+        print("\(logTime()): Error: some bodies are not their own nearest neighbor.")
+    }
+	if pntDistances.allSatisfy({$0 == 0.0}) {
+        print("\(logTime()): Success: all point distances are 0.0")
+    }
+	else {
+        print("\(logTime()): Error: some point distances are not 0.0")
+    }
 
-	// Find nearest neighbors using nearestNeighbors(objects:visits:) and check results against the brute force.
-	print("===================================================")
-	print("\(logTime()): CHECKING NEAREST NEIGHBORS BY OBJECT.")
-	visits = 0
-	let (objNeighbors, objDistances) = tree.nearestNeighbors(objects: bodies)
-	if bodies.count != objNeighbors.count { print("\(logTime()): Failure: number of bodies != number of neighbors.") }
-	if nearBodies == objNeighbors { print("\(logTime()): Success: all neighbors match brute force neighbors.") }
-	else { print("\(logTime()): Failure: some neighbbors do not match brute force neighbors.") }
-	if objDistances == nearDistances { print("\(logTime()): Success: all object distances match brute force distances.") }
-	else { print("\(logTime()): Failure: some object distances do not match brute force distances.") }
-	(mean, median) = meanAndMedian(numbers: objDistances)
-	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
+	// FIND BRUTE FORCE THREE CLOSES OJBECTS.
+
+    let data: [[(object: AstroBody, distance: Double)]] =
+        bruteForceKNearestNeighbors(objects: bodies, k: 3)
+
+    data.forEach { neighbors in
+        let names = neighbors.map { $0.object.name }
+        print(names.joined(separator: ", "))
+    }
+
+    data.forEach { neighbors in
+        let entries = neighbors.map { neighbor in
+            "\(neighbor.object.name) (\(neighbor.distance.format(4)) AU)"
+        }
+        print(entries.joined(separator: ", "))
+    }
+
+    //// WHERE I AM
+
+
+
+
 
 	// Find the two nearest neighbors to each AstroBody by object and check that the first matches brute force.
 	print("===================================================")
@@ -147,10 +187,10 @@ func testMain() throws {
 	visits = 0
 	var results = tree.kNearestNeighbors(objects: bodies, k: 2)!
 	var firstBodies = results.map { $0.0.first! }
-	if firstBodies == nearBodies { print("\(logTime()): Success: all first neighbors match brute force neighbors.") }
+	if firstBodies == bForceBodies { print("\(logTime()): Success: all first neighbors match brute force neighbors.") }
 	else { print("\(logTime()): Failure: some first neighbors do not match brute force neighbors.") }
 	var firstDistances: [Double] = results.map { $0.1.first! }
-	if firstDistances == nearDistances { print("\(logTime()): Success: all first distances match brute force distances.") }
+	if firstDistances == bForceDistances { print("\(logTime()): Success: all first distances match brute force distances.") }
 	else { print("\(logTime()): Failure: some first distances do not match brute force distances.") }
 	(mean, median) = meanAndMedian(numbers: firstDistances)
 	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
@@ -174,9 +214,9 @@ func testMain() throws {
 	}
 	let secondBodies = results.compactMap { $0.0.count > 1 ? $0.0[1] : nil }
 	let secondDistances = results.compactMap { $0.1.count > 1 ? $0.1[1] : nil }
-	if (secondBodies == nearBodies) { print("\(logTime()): Success all secondBodies match brute force bodies") }
+	if (secondBodies == bForceBodies) { print("\(logTime()): Success all secondBodies match brute force bodies") }
 	else { print("\(logTime()): Failure: some secondBodies do not match brute force bodies") }
-	if (secondDistances == nearDistances) { print("\(logTime()): Success: all secondDistances match brute force distances") }
+	if (secondDistances == bForceDistances) { print("\(logTime()): Success: all secondDistances match brute force distances") }
 	else { print("\(logTime()): Failure: some secondDistances do not match brute force distances") }
 	(mean, median) = meanAndMedian(numbers: secondDistances)
 	print("\(logTime()): Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(visits)")
@@ -193,7 +233,7 @@ func testMain() throws {
 
 	//--------------------------- CLEAN UP BELOW ----------------------------
 	// Sort the distances and remove duplicates.
-	let distances = nearDistances.sorted() {$0 < $1}
+	let distances = bForceDistances.sorted() {$0 < $1}
 	var newDistances = [Double]()
 	var check = 0.0
 	var num = 0
@@ -361,7 +401,7 @@ fileprivate func showPluto(_ bodies: [AstroBody]) {
     }
 }
 
-fileprivate func ramdonFilter(_ bodies: inout [AstroBody]) {
+fileprivate func randomFilter(_ bodies: inout [AstroBody]) {
 	print("\(logTime()): Run randomizing filter.")
 	bodies = bodies.filter { _ in
 		randomFilter(fraction: randomFilterFraction)

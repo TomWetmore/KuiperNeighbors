@@ -38,13 +38,44 @@ public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int)
     return (nearBodies, distances)
 }
 
-/// Find the k nearest neighbors and distances using the brute force n-squared
-/// algorithm.
+/// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
+/// validate the KD3Tree algorithm. Requires bodies to have Positions.
 ///
-func bruteForceKNearestNeighbors<Object: Positioned>(objects: [Object], k: Int)
-        -> [([Object], [Double])] {
+public func bruteForce(points: [Point], visits: inout Int) ->
+(neighbors: [Point], distances: [Double]) {
 
-    var results: [([Object], [Double])] = [] // (Objects, Distances) for each Object.
+    var nearPoints = [Point]() // Nearest neighbors.
+    var distances = [Double]()  // Distances to neighbors.
+    visits = 0  // Number of visits to find neighbors.
+
+    for target in points {
+
+        var nearestDistance = Double.infinity
+        var nearestPoint: Point? = nil
+        for candidate in points {
+            if target != candidate {
+                visits += 1
+                let distance = (target - candidate).length
+                if distance < nearestDistance {
+                    nearestPoint = candidate
+                    nearestDistance = distance
+                }
+            }
+        }
+        nearPoints.append(nearestPoint!)
+        distances.append(nearestDistance)
+    }
+    return (nearPoints, distances)
+}
+
+
+/// Find the k nearest neighbors and distances using the brute force n-squared
+/// algorithm. This is the object version.
+///
+public func bruteForceKNearestNeighbors<Object: Positioned>(objects: [Object], k: Int)
+        -> [[(Object, Double)]] {
+
+    var results: [[(Object, Double)]] = []
     for target in objects {
 
         let queue = KD3QueueX<Object>(size: k)
@@ -56,9 +87,10 @@ func bruteForceKNearestNeighbors<Object: Positioned>(objects: [Object], k: Int)
                 )
             }
         }
-        let kObjects = queue.elements.map { $0.object }
-        let kDistances = queue.elements.map { $0.distance }
-        results.append((kObjects, kDistances))
+        let neighbors = queue.elements.map { neighbor in
+            (object: neighbor.object, distance: neighbor.distance)
+        }
+        results.append(neighbors)
     }
     return results
 }

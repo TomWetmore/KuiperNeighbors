@@ -52,11 +52,11 @@ func createBalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 		return nil
 	}
 	print("\(logTime()): Balanced tree has \(balancedTree.count()) elements.")
+    print("\(logTime()): Density of balanced tree: ", balancedTree.density())
 	if showBalancedTree {
 		if balancedTree.count() > 0 {
 			print("\(logTime()): Contents of the balanced tree:")
 			print("\(logTime()): \(balancedTree.description)")
-            print("\(logTime()): Density of balanced tree: ", balancedTree.density())
 		} else {
 			print("\(logTime()): Error: balanced tree is empty.")
 			return nil
@@ -80,11 +80,11 @@ func createUnbalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 		return nil
 	}
 	print("\(logTime()): Unbalanced tree has \(unbalancedTree.count()) elements.")
+    print("\(logTime()): Density of unbalanced tree: ", unbalancedTree.density())
 	if showUnbalancedTree {
 		if unbalancedTree.count() > 0 {
 			print("\(logTime()): Contents of the unbalanced tree:")
 			print("\(logTime()): \(unbalancedTree.description)")
-            print("\(logTime()): Density of unbalanced tree: ", unbalancedTree.density())
 		} else {
 			print("\(logTime()): Error: unbalanced tree is empty.")
 			return nil
