@@ -5,7 +5,7 @@
 //  the nearest neighbor functions work properly.
 //
 //  Created by Thomas Wetmore on 19 January 2025.
-//  Last changed on 8 December 2026.
+//  Last changed on 9 December 2026.
 //
 
 import Foundation
@@ -16,7 +16,7 @@ import KuiperLib
 func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [AstroBody] {
 
 	print("===================================================")
-	print("\(logTime()): GETTING ASTROBODIES FROM MPC FILE: \(path)")
+	print("\(logTime()): Reading AstroBodies from: \(path)")
 	var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
 	if logging {print("\(logTime()): Read \(bodies.count) bodies from the file.")}
 	// Filter bodies by orbital elements range.
@@ -51,10 +51,10 @@ func createBalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 		print("\(logTime()): Error: balanced tree is nil.")
 		return nil
 	}
-	print("\(logTime()): Balanced tree has \(balancedTree.count()) elements.")
+	print("\(logTime()): Balanced tree has \(balancedTree.count) elements.")
     print("\(logTime()): Density of balanced tree: ", balancedTree.density())
 	if showBalancedTree {
-		if balancedTree.count() > 0 {
+		if balancedTree.count > 0 {
 			print("\(logTime()): Contents of the balanced tree:")
 			print("\(logTime()): \(balancedTree.description)")
 		} else {
@@ -75,14 +75,14 @@ func createUnbalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 	print("===================================================")
 	print("\(logTime()): CREATING UNBALANCED TREE")
 	let unbalancedTree = KD3Tree<AstroBody>(objects: bodies)
-	if unbalancedTree.count() == 0 {
+    if unbalancedTree.count == 0 {
 		print("\(logTime()): Error: unbalanced tree is empty.")
 		return nil
 	}
-	print("\(logTime()): Unbalanced tree has \(unbalancedTree.count()) elements.")
+    print("\(logTime()): Unbalanced tree has \(unbalancedTree.count) elements.")
     print("\(logTime()): Density of unbalanced tree: ", unbalancedTree.density())
 	if showUnbalancedTree {
-		if unbalancedTree.count() > 0 {
+		if unbalancedTree.count > 0 {
 			print("\(logTime()): Contents of the unbalanced tree:")
 			print("\(logTime()): \(unbalancedTree.description)")
 		} else {

@@ -143,22 +143,24 @@ func testMain() throws {
 	print("===================================================")
 	print("\(logTime()): FIND KD3TREE NEAREST POINTS AND DISTANCES.")
     print("===================================================")
+
 	visits = 0
-    let (pntNeighbors, pntDistances) = tree.nearestNeighbors(points: points)
+    let neighbors = tree.nearestNeighbors(points: points)
+    let pntNeighbors = neighbors.map { $0.object }
+    let pntDistances = neighbors.map { $0.distance }
+
 	if pntNeighbors == bodies {
         print("\(logTime()): Sucess: all bodies are their own nearest neighbor.")
-    }
-	else {
+    } else {
         print("\(logTime()): Error: some bodies are not their own nearest neighbor.")
     }
 	if pntDistances.allSatisfy({$0 == 0.0}) {
         print("\(logTime()): Success: all point distances are 0.0")
-    }
-	else {
+    } else {
         print("\(logTime()): Error: some point distances are not 0.0")
     }
 
-	// FIND BRUTE FORCE THREE CLOSES OJBECTS.
+	// FIND BRUTE FORCE THREE CLOSEST OBJECTS.
 
     let data: [[(object: AstroBody, distance: Double)]] =
         bruteForceKNearestNeighbors(objects: bodies, k: 3)
@@ -176,10 +178,6 @@ func testMain() throws {
     }
 
     //// WHERE I AM
-
-
-
-
 
 	// Find the two nearest neighbors to each AstroBody by object and check that the first matches brute force.
 	print("===================================================")

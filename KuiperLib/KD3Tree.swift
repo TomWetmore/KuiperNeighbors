@@ -116,7 +116,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
     public private(set) var visits = 0 // Number of nodes visited by the last tree operation.
     private(set) var nearVisits = 0 // Number of near side visits.
     private(set) var farVisits = 0  // Number of far side visits.
-                                    //private(set) var trace = ""  // Latest search trace.
+    public private(set) var count = 0  // Number of nodes in this tree.
 
     /// Description of this KD3Tree.
     public var description: String {
@@ -147,6 +147,7 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
         } else {
             root = KD3Node(axis: 0, object: object)
         }
+        count += 1
     }
 
     /// Density of this KD3Tree shown as the number of KD3Nodes at each level distance from
@@ -160,44 +161,30 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
         }
         return densities
     }
-
-    /// The number of KD3Nodes in this KD3Tree.
-    ///
-    public func count() -> Int {
-
-        func count(node: KD3Node<Object>?) -> Int {
-            guard let node = node else { return 0 }
-            return 1 + count(node: node.left) + count(node: node.right)
-        }
-
-        return count(node: root)
-    }
 }
 
+/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
+/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
+/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
+/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
+/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
+///
 /// Nearest Neighbor Objects to Points.
 ///
 extension KD3Tree {
 
-    /// Return the nearest Objects and distances for every Point in an Array of Points.
+    /// Return the nearest Objects and distances to every Point in an Array.
     ///
-    public func nearestNeighbors(points: [Point]) -> ([Object], [Double]) {
+    public func nearestNeighbors(points: [Point]) -> [(object: Object, distance: Double)] {
 
         visits = 0
-        var objects: [Object] = []
-        var distances: [Double] = []
-        points.forEach {
-
-            if let (object, distance) = searchNearestNeighbor(to: $0) {
-                objects.append(object)
-                distances.append(distance)
-            }
+        return points.compactMap {
+            searchNearestNeighbor(to: $0)
         }
-        return (objects, distances)
     }
 
     /// Return the nearest Object and its distance to a Point. If the Point has the same
-    /// position as an Object that Object is returned. This version sets the number of visits
-    /// to zero when it starts.
+    /// position as an Object that Object is returned.
     ///
     public func nearestNeighbor(point: Point) -> (Object, Double)? {
 
@@ -213,23 +200,32 @@ extension KD3Tree {
 
         var near: KD3Node<Object>?
         var nearDistance = Double.infinity
+
         nearestNeighbor(point: point, node: root, near: &near, nearDistance: &nearDistance)
-        guard let near else { return nil }
+        guard let near else {
+            return nil
+        }
         return (near.object, nearDistance)
     }
 
     /// Recursive helper that does nearest neighbor to Point searches. It allows visits to
     /// accumulate.
     ///
-    private func nearestNeighbor(point: Point, node: KD3Node<Object>?, near: inout KD3Node<Object>?,
+    /// point: Point         -- the Point we want the nearest object to.
+    /// node: KD3Node        -- the next Node to check for closeness.
+    /// near: KD3Node        -- the Node that the Object is now closest to.
+    /// nearDistance: Double -- the distance to that closest Node.
+    ///
+    private func nearestNeighbor(point: Point, node: KD3Node<Object>?,
+                                 near: inout KD3Node<Object>?,
                                  nearDistance: inout Double) {
         guard let node else {
             return
         }
         visits += 1
-        let distance = (point - node.position).length
 
-        if distance < nearDistance { // Closest so far?
+        let distance = (point - node.position).length
+        if distance < nearDistance {
             nearDistance = distance
             near = node
             if nearDistance == 0.0 {
@@ -247,6 +243,12 @@ extension KD3Tree {
         }
     }
 }
+
+/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
+/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
+/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
+/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
+/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
 
 /// Return the nearest Objects to Objects. If the Object is in the tree its nearest neighbor,
 /// not itself, is returned.
