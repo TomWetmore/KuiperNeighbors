@@ -257,19 +257,13 @@ extension KD3Tree {
 
     /// Return the nearest neighbor Objects with their distances.
     ///
-    public func nearestNeighbors(objects: [Object]) -> ([Object], [Double]) {
+    public func nearestNeighbors(objects: [Object]) -> [(object: Object, distance: Double)] {
 
         visits = 0
-        var neighbors: [Object] = []
-        var distances: [Double] = []
 
-        objects.forEach {
-            if let (neighbor, distance) = searchNearestNeighbor(to: $0) {
-                neighbors.append(neighbor)
-                distances.append(distance)
-            }
+        return objects.compactMap {
+            searchNearestNeighbor(to: $0)
         }
-        return (neighbors, distances)
     }
 
     /// Return the nearest neighbor Object to an Object with its distance. This version

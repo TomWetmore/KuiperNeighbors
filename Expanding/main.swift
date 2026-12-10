@@ -26,8 +26,7 @@ bodies = bodies.filter {
 
 // Iterate ahead.
 var visits = 0
-var lastNeighbors = [AstroBody]()
-var lastDistances = [Double]()
+var lastNeighbors = [(object: AstroBody, distance: Double)]()
 
 for _ in 1...10 {
 
@@ -43,9 +42,9 @@ for _ in 1...10 {
         exit(1)
     }
     // Get the nearest neighbor distances with means and medians.
-    var separation = 0.0
-    let (neighbors, distances) = tree.nearestNeighbors(objects: bodies)
-    let (mean, median) = meanAndMedian(numbers: distances)
+    let neighbors: [(object: AstroBody, distance: Double)] =
+        tree.nearestNeighbors(objects: bodies)
+    let (mean, median) = meanAndMedian(numbers: neighbors.map { $0.distance })
 
     if lastNeighbors.count != 0 {
 
@@ -54,17 +53,13 @@ for _ in 1...10 {
         var changes = [(old: Double, new: Double, sep: Double)]()
         let bodiesByName = Dictionary(uniqueKeysWithValues: bodies.map { ($0.name, $0) })
 
-        for index in lastNeighbors.indices {
-            if lastNeighbors[index] != neighbors[index] {
-
-                let oldNeighbor = bodiesByName[lastNeighbors[index].name]!
-                let newNeighbor = neighbors[index]
-                separation = (oldNeighbor.position - newNeighbor.position).length
-                changes.append((old: lastDistances[index], new: distances[index],
-                                sep: separation))
+        for (old, new) in zip(lastNeighbors, neighbors) {
+            if old.object.name != new.object.name {
+                let oldNeighborNow = bodiesByName[old.object.name]!
+                let separation = (oldNeighborNow.position - new.object.position).length
+                changes.append((old: old.distance, new: new.distance, sep: separation))
             }
         }
-
         print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(tree.visits); Same=\(neighbors.count - changes.count)")
         print(NeighborComparison(changes: changes))
         print()
@@ -72,7 +67,7 @@ for _ in 1...10 {
 
     time = time + 1.0 // One time increment later.
     lastNeighbors = neighbors
-    lastDistances = distances
+
 }
 
 
