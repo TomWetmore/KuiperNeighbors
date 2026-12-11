@@ -5,7 +5,7 @@
 //  the nearest neighbor functions work properly.
 //
 //  Created by Thomas Wetmore on 19 January 2025.
-//  Last changed on 9 December 2026.
+//  Last changed on 10 December 2026.
 //
 
 import Foundation
@@ -44,49 +44,42 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [Astro
 ///
 func createBalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 
-	if !buildBalancedTree && !useBalancedTree { return nil }
-	print("===================================================")
-	print("\(logTime()): CREATING BALANCED TREE")
 	guard let balancedTree = balancedTree(objects: bodies) else {
-		print("\(logTime()): Error: balanced tree is nil.")
+		printLog("Error: balanced tree is nil.")
 		return nil
 	}
-	print("\(logTime()): Balanced tree has \(balancedTree.count) elements.")
-    print("\(logTime()): Density of balanced tree: ", balancedTree.density())
+	printLog("Balanced tree has \(balancedTree.count) elements.")
+    printLog("Density of balanced tree: \(balancedTree.density())")
 	if showBalancedTree {
 		if balancedTree.count > 0 {
-			print("\(logTime()): Contents of the balanced tree:")
-			print("\(logTime()): \(balancedTree.description)")
+			printLog("Contents of the balanced tree:")
+			printLog("\(balancedTree.description)")
 		} else {
-			print("\(logTime()): Error: balanced tree is empty.")
+			printLog("Error: balanced tree is empty.")
 			return nil
 		}
 	}
 	return balancedTree
 }
 
-/// Creates a unbalanced KD3Tree<AstroBody> from an Array of AstroBodies.
+/// Create an unbalanced KD3Tree<AstroBody> from an Array of AstroBodies.
 ///
 func createUnbalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
-    
-	if !buildUnbalancedTree && !useUnbalancedTree && !buildBalancedTree {
-        return nil
-    }
-	print("===================================================")
-	print("\(logTime()): CREATING UNBALANCED TREE")
+
+	printLog("CREATING UNBALANCED TREE")
 	let unbalancedTree = KD3Tree<AstroBody>(objects: bodies)
     if unbalancedTree.count == 0 {
-		print("\(logTime()): Error: unbalanced tree is empty.")
+		printLog("Error: unbalanced tree is empty.")
 		return nil
 	}
-    print("\(logTime()): Unbalanced tree has \(unbalancedTree.count) elements.")
-    print("\(logTime()): Density of unbalanced tree: ", unbalancedTree.density())
+    printLog("Unbalanced tree has \(unbalancedTree.count) nodes.")
+    printLog("Density of unbalanced tree: \(unbalancedTree.density())")
 	if showUnbalancedTree {
 		if unbalancedTree.count > 0 {
-			print("\(logTime()): Contents of the unbalanced tree:")
-			print("\(logTime()): \(unbalancedTree.description)")
+			printLog("Contents of the unbalanced tree:")
+			printLog("\(unbalancedTree.description)")
 		} else {
-			print("\(logTime()): Error: unbalanced tree is empty.")
+			printLog("Error: unbalanced tree is empty.")
 			return nil
 		}
 	}

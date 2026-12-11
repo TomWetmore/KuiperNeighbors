@@ -11,11 +11,10 @@ import Foundation
 /// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
 /// validate the KD3Tree algorithm. Requires bodies to have Positions.
 ///
-public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int) ->
-        (neighbors: [Object], distances: [Double]) {
+public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int)
+-> [(body: Object, distance: Double)] {
 
-    var nearBodies = [Object]() // Nearest neighbors.
-    var distances = [Double]()  // Distances to neighbors.
+    var neighbors = [(body: Object, distance: Double)]()
     visits = 0  // Number of visits to find neighbors.
 
     for target in objects {
@@ -32,55 +31,58 @@ public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int)
                 }
             }
         }
-        nearBodies.append(nearestBody!)
-        distances.append(nearestDistance)
+        neighbors.append((body: nearestBody!, distance: nearestDistance))
     }
-    return (nearBodies, distances)
+    return neighbors
 }
 
 /// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
 /// validate the KD3Tree algorithm. Requires bodies to have Positions.
 ///
-public func bruteForce(points: [Point], visits: inout Int) ->
-(neighbors: [Point], distances: [Double]) {
-
-    var nearPoints = [Point]() // Nearest neighbors.
-    var distances = [Double]()  // Distances to neighbors.
-    visits = 0  // Number of visits to find neighbors.
-
-    for target in points {
-
-        var nearestDistance = Double.infinity
-        var nearestPoint: Point? = nil
-        for candidate in points {
-            if target != candidate {
-                visits += 1
-                let distance = (target - candidate).length
-                if distance < nearestDistance {
-                    nearestPoint = candidate
-                    nearestDistance = distance
-                }
-            }
-        }
-        nearPoints.append(nearestPoint!)
-        distances.append(nearestDistance)
-    }
-    return (nearPoints, distances)
-}
+//public func bruteForce(points: [Point], visits: inout Int) -> [(body: Object)]
+//(neighbors: [Point], distances: [Double]) {
+//
+//    var nearPoints = [Point]() // Nearest neighbors.
+//    var distances = [Double]()  // Distances to neighbors.
+//    visits = 0  // Number of visits to find neighbors.
+//
+//    for target in points {
+//
+//        var nearestDistance = Double.infinity
+//        var nearestPoint: Point? = nil
+//        for candidate in points {
+//            if target != candidate {
+//                visits += 1
+//                let distance = (target - candidate).length
+//                if distance < nearestDistance {
+//                    nearestPoint = candidate
+//                    nearestDistance = distance
+//                }
+//            }
+//        }
+//        nearPoints.append(nearestPoint!)
+//        distances.append(nearestDistance)
+//    }
+//    return (nearPoints, distances)
+//}
 
 
 /// Find the k nearest neighbors and distances using the brute force n-squared
 /// algorithm. This is the object version.
 ///
-public func bruteForceKNearestNeighbors<Object: Positioned>(objects: [Object], k: Int)
+public func bruteForceKNearestNeighbors<Object: Positioned>(objects: [Object], k: Int,
+                                                            visits: inout Int)
         -> [[(Object, Double)]] {
 
     var results: [[(Object, Double)]] = []
+    visits = 0
+            
     for target in objects {
 
         let queue = KD3QueueX<Object>(size: k)
         for candidate in objects {
             if target.name != candidate.name {
+                visits += 1
                 queue.insert(
                     object: candidate,
                     distance: (target.position - candidate.position).length

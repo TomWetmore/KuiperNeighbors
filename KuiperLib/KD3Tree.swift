@@ -2,7 +2,7 @@
 //  KD3Tree.swift
 //
 //  Created by Thomas Wetmore on 7 September 2014.
-//  Last changed on 8 December 2026.
+//  Last changed on 11 December 2026.
 //
 /// This file implements KD3Tree, a three-dimensional KD tree that organizes Objects in 3-space.
 /// A KD3Tree partitions space by cycling through three dimensions. This allows efficient nearest-
@@ -164,10 +164,6 @@ public class KD3Tree<Object: Positioned> : CustomStringConvertible {
 }
 
 /// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
-/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
-/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
-/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
-/// POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT POINT
 ///
 /// Nearest Neighbor Objects to Points.
 ///
@@ -245,10 +241,6 @@ extension KD3Tree {
 }
 
 /// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
-/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
-/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
-/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
-/// OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT OBJECT
 
 /// Return the nearest Objects to Objects. If the Object is in the tree its nearest neighbor,
 /// not itself, is returned.
@@ -266,8 +258,7 @@ extension KD3Tree {
         }
     }
 
-    /// Return the nearest neighbor Object to an Object with its distance. This version
-    /// starts the visit counter.
+    /// Return the nearest neighbor Object to an Object with its distance.
     ///
     func nearestNeighbor(object: Object) -> (Object, Double)? {
 
@@ -275,8 +266,7 @@ extension KD3Tree {
         return searchNearestNeighbor(to: object)
     }
 
-    /// Return the nearest neighbor Object to an Object with its distance. This version allows
-    /// visits to accumulate.
+    /// Return the nearest neighbor Object to an Object with its distance. Accumulate visits.
     ///
     private func searchNearestNeighbor(to object: Object) -> (Object, Double)? {
 
@@ -292,8 +282,10 @@ extension KD3Tree {
 
     /// Recursive helper used to find nearest neighbor Objects.
     ///
-    private func nearestNeighbor(object: Object, node: KD3Node<Object>?,
-                                 near: inout KD3Node<Object>?, nearDistance: inout Double) {
+    private func nearestNeighbor(object: Object,  // Object being searched for.
+                                 node: KD3Node<Object>?, // Object being checked.
+                                 near: inout KD3Node<Object>?, // Current closest object.
+                                 nearDistance: inout Double) {  // Current closest distance.
 
         guard let node else {
             return
@@ -324,135 +316,207 @@ extension KD3Tree {
     }
 }
 
-/// Extension of k nearest neighbor Objects.
+/// K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS K-OBJECTS
+
+/// Find up to K nearest neighbor objects for each object.
 ///
 extension KD3Tree {
-
-    /// Find the k nearest neighbors to the Objectes in an Array.
-    public func kNearestNeighbors(objects: [Object], k: Int) -> [([Object], [Double])]? {
-
+    /// Return up to k nearest neighbors for each object, in input order.
+    public func kNearestNeighbors(
+        objects: [Object], k: Int
+    ) -> [[(object: Object, distance: Double)]] {
+        precondition(k >= 0, "k must be nonnegative")
         visits = 0
-        let results = objects.map { object in
-            searchKNearestNeighbors(to: object, k: k)
-        }
-        return results.isEmpty ? nil : results
+
+        return objects.map { searchKNearestNeighbors(to: $0, k: k) }
     }
 
-    /// Find the k nearest neighbors for one object.
-    public func kNearestNeighbors(object: Object, k: Int) -> ([Object], [Double]) {
-        
+    /// Return up to k nearest neighbors for one object.
+    public func kNearestNeighbors(
+        object: Object, k: Int
+    ) -> [(object: Object, distance: Double)] {
+        precondition(k >= 0, "k must be nonnegative")
         visits = 0
+
         return searchKNearestNeighbors(to: object, k: k)
     }
 
     /// Search for one object, adding to the current visit count.
-    private func searchKNearestNeighbors(to object: Object, k: Int) -> ([Object], [Double]) {
+    private func searchKNearestNeighbors(
+        to object: Object, k: Int
+    ) -> [(object: Object, distance: Double)] {
+        guard k > 0 else { return [] }
 
         var queue = KD3Queue<Object>(size: k)
         kNearestNeighbors(object: object, node: root, queue: &queue)
 
-        return (
-            queue.elements.map { $0.object },
-            queue.elements.map { $0.distance }
-        )
+        return queue.elements.map {
+            (object: $0.object, distance: $0.distance)
+        }
     }
 
-    private func kNearestNeighbors(object: Object, node: KD3Node<Object>?,
-                                   queue: inout KD3Queue<Object>) {
-        guard let node else {
-            return
-        }
+    /// Visit a node and search its branches for eligible neighbors.
+    private func kNearestNeighbors(
+        object: Object,
+        node: KD3Node<Object>?,
+        queue: inout KD3Queue<Object>
+    ) {
+        guard let node else { return }
         visits += 1
 
-        let distance = (object.position - node.position).length
         if node.object.name != object.name {
+            let distance = (object.position - node.position).length
             queue.insert(object: node.object, distance: distance)
         }
 
         let axis = node.axis
-        let objCoord = object.position[axis]
+        let objectCoord = object.position[axis]
         let nodeCoord = node.position[axis]
+        let searchLeftFirst = objectCoord <= nodeCoord
 
-        let nearSide = objCoord > nodeCoord ? node.right : node.left
-        let farSide = objCoord > nodeCoord ? node.left : node.right
+        let nearSide = searchLeftFirst ? node.left : node.right
+        let farSide = searchLeftFirst ? node.right : node.left
 
         kNearestNeighbors(object: object, node: nearSide, queue: &queue)
 
-        if let farSide, abs(objCoord - nodeCoord) < queue.maxDistance {
+        let planeDistance = abs(objectCoord - nodeCoord)
+        if let farSide, !queue.full || planeDistance < queue.maxDistance {
             kNearestNeighbors(object: object, node: farSide, queue: &queue)
         }
     }
 }
 
-/// Extension for the kNearestNeighbor Point methods.
-///
 extension KD3Tree {
-
-    /// Return the k-nearest Objects with distances to an Array of Points.
-    ///
-    public func kNearestNeighbors(points: [Point], k: Int) -> [([Object], [Double])]? {
-
-        precondition(k > 0, "k must be greater than 0")
+    /// Find up to k nearest neighbors for each point, in input order.
+    public func kNearestNeighbors(
+        points: [Point], k: Int
+    ) -> [[(object: Object, distance: Double)]] {
+        precondition(k >= 0, "k must be nonnegative")
         visits = 0
-        guard !points.isEmpty else { return nil }
-        return points.map { searchKNearestNeighbors(point: $0, k: k) }
+
+        return points.map { searchKNearestNeighbors(to: $0, k: k) }
     }
 
-    /// Return the k-nearest Objects with distances to a Point.
-    ///
-    public func kNearestNeighbors(point: Point, k: Int) -> ([Object], [Double])? {
-
-        precondition(k > 0, "k must be greater than 0")
+    /// Find up to k nearest neighbors for one point.
+    public func kNearestNeighbors(
+        point: Point, k: Int
+    ) -> [(object: Object, distance: Double)] {
+        precondition(k >= 0, "k must be nonnegative")
         visits = 0
-        return searchKNearestNeighbors(point: point, k: k)
+
+        return searchKNearestNeighbors(to: point, k: k)
     }
 
-    /// Return the k-nearest Objects with distances to a Point.
-    ///
-    private func searchKNearestNeighbors(point: Point, k: Int) -> ([Object], [Double]) {
+    /// Search for one point, adding to the current visit count.
+    private func searchKNearestNeighbors(
+        to point: Point, k: Int
+    ) -> [(object: Object, distance: Double)] {
+        guard k > 0 else { return [] }
 
-        guard k > 0 else { return ([], []) }
         var queue = KD3Queue<Object>(size: k)
         kNearestNeighbors(point: point, node: root, queue: &queue)
 
-        return (
-            queue.elements.map { $0.object },
-            queue.elements.map { $0.distance }
-        )
+        return queue.elements.map {
+            (object: $0.object, distance: $0.distance)
+        }
     }
 
-    /// Recursive helper that does out the k-nearest neighbor Point search.
-    ///
-    private func kNearestNeighbors(point: Point, node: KD3Node<Object>?,
-                                   queue: inout KD3Queue<Object>) {
+    private func kNearestNeighbors(
+        point: Point,
+        node: KD3Node<Object>?,
+        queue: inout KD3Queue<Object>
+    ) {
+        guard let node else { return }
+        visits += 1
 
-        if let node {
-            visits += 1
-            let axis = node.axis
-            let distance = (point - node.position).length
-            queue.insert(object: node.object, distance: distance)
+        let distance = (point - node.position).length
+        queue.insert(object: node.object, distance: distance)
 
-            // Find the side of the axis more likely to hold the neighbor.
-            var one: KD3Node<Object>?
-            var two: KD3Node<Object>?
-            if point[axis] <= node.position[axis] {
-                one = node.left
-                two = node.right
-            } else {
-                one = node.right
-                two = node.left
-            }
-            // Search the more likely side of the axis.
-            kNearestNeighbors(point: point, node: one, queue: &queue)
-            // Search the other side if it could hold nearest neighbors.
-            if let two = two {
-                if !queue.full || abs(point[axis] - node.position[axis]) < queue.maxDistance {
-                    kNearestNeighbors(point: point, node: two, queue: &queue)
-                }
-            }
+        let axis = node.axis
+        let pointCoord = point[axis]
+        let nodeCoord = node.position[axis]
+        let nearSide = pointCoord <= nodeCoord ? node.left : node.right
+        let farSide = pointCoord <= nodeCoord ? node.right : node.left
+
+        kNearestNeighbors(point: point, node: nearSide, queue: &queue)
+
+        if let farSide, !queue.full || abs(pointCoord - nodeCoord) < queue.maxDistance {
+            kNearestNeighbors(point: point, node: farSide, queue: &queue)
         }
     }
 }
+
+
+
+///// Extension for the kNearestNeighbor Point methods.
+/////
+//extension KD3Tree {
+//
+//    /// Return the k-nearest Objects with distances to an Array of Points.
+//    ///
+//    public func kNearestNeighbors(points: [Point], k: Int) -> [([Object], [Double])]? {
+//
+//        precondition(k > 0, "k must be greater than 0")
+//        visits = 0
+//        guard !points.isEmpty else { return nil }
+//        return points.map { searchKNearestNeighbors(point: $0, k: k) }
+//    }
+//
+//    /// Return the k-nearest Objects with distances to a Point.
+//    ///
+//    public func kNearestNeighbors(point: Point, k: Int) -> ([Object], [Double])? {
+//
+//        precondition(k > 0, "k must be greater than 0")
+//        visits = 0
+//        return searchKNearestNeighbors(point: point, k: k)
+//    }
+//
+//    /// Return the k-nearest Objects with distances to a Point.
+//    ///
+//    private func searchKNearestNeighbors(point: Point, k: Int) -> ([Object], [Double]) {
+//
+//        guard k > 0 else { return ([], []) }
+//        var queue = KD3Queue<Object>(size: k)
+//        kNearestNeighbors(point: point, node: root, queue: &queue)
+//
+//        return (
+//            queue.elements.map { $0.object },
+//            queue.elements.map { $0.distance }
+//        )
+//    }
+//
+//    /// Recursive helper that does out the k-nearest neighbor Point search.
+//    ///
+//    private func kNearestNeighbors(point: Point, node: KD3Node<Object>?,
+//                                   queue: inout KD3Queue<Object>) {
+//
+//        if let node {
+//            visits += 1
+//            let axis = node.axis
+//            let distance = (point - node.position).length
+//            queue.insert(object: node.object, distance: distance)
+//
+//            // Find the side of the axis more likely to hold the neighbor.
+//            var one: KD3Node<Object>?
+//            var two: KD3Node<Object>?
+//            if point[axis] <= node.position[axis] {
+//                one = node.left
+//                two = node.right
+//            } else {
+//                one = node.right
+//                two = node.left
+//            }
+//            // Search the more likely side of the axis.
+//            kNearestNeighbors(point: point, node: one, queue: &queue)
+//            // Search the other side if it could hold nearest neighbors.
+//            if let two = two {
+//                if !queue.full || abs(point[axis] - node.position[axis]) < queue.maxDistance {
+//                    kNearestNeighbors(point: point, node: two, queue: &queue)
+//                }
+//            }
+//        }
+//    }
+//}
 
 
 ///
