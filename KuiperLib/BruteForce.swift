@@ -3,19 +3,18 @@
 //  KuiperNearestNeighbors
 //
 //  Created by Thomas Wetmore on 24 January 2025.
-//  Last changed on 8 December 2026.
+//  Last changed on 11 December 2026.
 //
 
 import Foundation
 
-/// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
-/// validate the KD3Tree algorithm. Requires bodies to have Positions.
+/// Find nearest neighbors and distances using the n-squared algorithm. Bodies must have Positions.
 ///
-public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int)
--> [(body: Object, distance: Double)] {
+public func bruteForce<Object: Positioned>(
+    objects: [Object], visits: inout Int) -> [(object: Object, distance: Double)] {
 
-    var neighbors = [(body: Object, distance: Double)]()
-    visits = 0  // Number of visits to find neighbors.
+    var neighbors = [(object: Object, distance: Double)]()
+    visits = 0
 
     for target in objects {
 
@@ -31,15 +30,14 @@ public func bruteForce<Object: Positioned>(objects: [Object], visits: inout Int)
                 }
             }
         }
-        neighbors.append((body: nearestBody!, distance: nearestDistance))
+        neighbors.append((object: nearestBody!, distance: nearestDistance))
     }
     return neighbors
 }
 
-/// Find nearest neighbors and distances using the brute force n-squared algorithm. Used to
-/// validate the KD3Tree algorithm. Requires bodies to have Positions.
+/// Find nearest neighbors and distances using the n-squared algorithm.
 ///
-//public func bruteForce(points: [Point], visits: inout Int) -> [(body: Object)]
+public func bruteForce(points: [Point], visits: inout Int) -> [(body: Object)]
 //(neighbors: [Point], distances: [Double]) {
 //
 //    var nearPoints = [Point]() // Nearest neighbors.

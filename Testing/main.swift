@@ -97,7 +97,7 @@ func testMain() throws {
 	let treeType = useBalancedTree ? "balanced" : "unbalanced"
 	print("\(logTime()): Using the \(treeType) tree.")
 
-	// Use Brute Force to get Nearest Neighbor Objects and Distances.
+	// Use Brute Force to get Nearest Objects and Distances.
 	print("===================================================")
     printLog("FIND BRUTE FORCE NEAREST ASTROBODIES AND DISTANCES.")
     print("===================================================")
@@ -155,8 +155,6 @@ func testMain() throws {
     } else {
         printLog("Failure: the KD3Tree and brute-force results differ.")
     }
-
-
 
 
     // USE BRUTE FORCE TO GET THE NEAREST NEIGHBOR POINTS.
