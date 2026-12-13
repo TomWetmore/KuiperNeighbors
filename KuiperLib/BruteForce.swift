@@ -37,7 +37,7 @@ public func bruteForce<Object: Positioned>(
 
 /// Find nearest neighbors and distances using the n-squared algorithm.
 ///
-public func bruteForce(points: [Point], visits: inout Int) -> [(body: Object)]
+//public func bruteForce<Object: Positioned>(points: [Point], visits: inout Int) -> [(body: Object)]
 //(neighbors: [Point], distances: [Double]) {
 //
 //    var nearPoints = [Point]() // Nearest neighbors.

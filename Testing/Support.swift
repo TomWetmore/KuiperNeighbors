@@ -16,23 +16,11 @@ import KuiperLib
 func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [AstroBody] {
 
 	print("===================================================")
-	print("\(logTime()): Reading AstroBodies from: \(path)")
-	var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
-	if logging {print("\(logTime()): Read \(bodies.count) bodies from the file.")}
-	// Filter bodies by orbital elements range.
-	var (minLength, maxLength, maxInclination) = (0.0, 1000.0, degreesToRadians(90)) // For Kuiper belt
-	if mainAsteroidBelt { // For main asteroid belt
-		(minLength, maxLength, maxInclination) = (2.1, 3.3, degreesToRadians(20))
-	}
-	if logging { print("\(logTime()): Filtering bodies to orbital parameters.") }
-	bodies = bodies.filter {
-		$0.semimajorAxis >= minLength && $0.semimajorAxis <= maxLength &&
-		$0.inclination <= maxInclination
-	}
-
-	if logging { print("\(logTime()): There are \(bodies.count) filtered bodies") }
+	printLog("Reading AstroBodies from: \(path)")
+	let bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
+	printLog("Read \(bodies.count) bodies from the file.")
 	// Compute and set the heliocentric coordinates for the bodies.
-	if logging { print("\(logTime()): Computing heliocentric coordinates for \(time).") }
+	printLog("Computing heliocentric coordinates for \(time).")
     return bodies.map { original in
         var body = original
         body.setHeliocentric(time: time)

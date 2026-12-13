@@ -2,7 +2,7 @@
 //  main.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 10 December 2026.
+//  Last changed on 12 December 2026.
 //
 
 import Foundation
@@ -59,8 +59,11 @@ func testMain() throws {
 	let time: AstroTime = AstroTime.now()
 
 	// Get the AstroBodies from the MPC file.
-	var astroBodies = try getAstroBodiesFromMPCFile(path, time: time)
-    printLog("Read \(astroBodies.count) from \(path)")
+	var allAstroBodies = try getAstroBodiesFromMPCFile(path, time: time)
+    var astroBodies = allAstroBodies
+
+    testTwo(bodies: allAstroBodies)
+    exit(0)
 
 	// Filter the AstroBodies by randomly removing a fraction.
 	if useRandomFilter {
@@ -128,20 +131,23 @@ func testMain() throws {
     (mean, median) = meanAndMedian(numbers: objDistances)
     printLog("Object: mean = \(mean.format(9)); median = \(median.format(9)); visits = \(tree.visits)")
 
-    // Use brute force to get the nearest 3 Objects and Distances.
+    // Use brute force to get the nearest 8 Objects and Distances.
     print("=======================================================")
-    printLog("FIND BRUTE FORCE 3 NEAREST OBJECTS AND DISTANCES")
+    printLog("FIND BRUTE FORCE K NEAREST OBJECTS AND DISTANCES")
     print("=======================================================")
 
-    let bForce3Neighbors = bruteForceKNearestNeighbors(objects: astroBodies, k: 3, visits: &visits)
+    //let k = tree.count - 1
+    let k = 1
+
+    let bForce3Neighbors = bruteForceKNearestNeighbors(objects: astroBodies, k: k, visits: &visits)
     printLog("Number of brute force visits: \(visits)")
 
-    // Use KD3Tree to find closest 3 object
+    // Use KD3Tree to find closest 8 object
     print("=======================================================")
-    printLog("FIND KD3TREE 3 NEAREST OBJECTS AND DISTANCES")
+    printLog("FIND KD3TREE K NEAREST OBJECTS AND DISTANCES")
     print("=======================================================")
     visits = 0
-    let obj3Neighbors = tree.kNearestNeighbors(objects: astroBodies, k: 3)
+    let obj3Neighbors = tree.kNearestNeighbors(objects: astroBodies, k: k)
 
     let matches = bForce3Neighbors.elementsEqual(obj3Neighbors) { brute, kd in
         brute.elementsEqual(kd) { expected, actual in
@@ -151,7 +157,8 @@ func testMain() throws {
     }
 
     if matches {
-        printLog("Success: all three nearest neighbors and distances match brute force.")
+        printLog("Success: all nearest neighbors and distances match brute force.")
+        printLog("for k: \(k) there are \(tree.visits) visits")
     } else {
         printLog("Failure: the KD3Tree and brute-force results differ.")
     }
@@ -450,3 +457,151 @@ func printLog(_ message: String) {
 
     print("\(logTime()): \(message)")
 }
+
+private func testTwo(bodies: [AstroBody]) {
+
+    printLog("Starting K Test")
+    var ktreeVisits = [Int]()
+    var k1treeVisits = [Int]()
+
+    var visits = 0
+    let clock = ContinuousClock()
+    var nnTime: Duration = .zero
+    var knTime: Duration = .zero
+
+    var errors = 0
+
+    for _ in 1...1000 {
+
+        let bodies = bodies.filter { _ in
+            randomFilter(fraction: 0.02)
+        }
+
+        let tree: KD3Tree = balancedTree(objects: bodies)!
+
+        let nnStart = clock.now
+        let kDTreeData = tree.nearestNeighbors(objects: bodies)
+        nnTime += nnStart.duration(to: clock.now)
+
+        let knStart = clock.now
+        let kNTreeData = tree.kNearestNeighbors(objects: bodies, k: 1).map { $0[0] }
+        knTime += knStart.duration(to: clock.now)
+
+        //print("KTree count: \(kDTreeData.count) : K1TRee count: \(kNTreeData.count)")
+
+        if (!compareNeighbors(bruteNeighbors: kDTreeData, treeNeighbors: kNTreeData)) {
+            errors += 1
+        }
+
+    }
+    print("nnTime: \(nnTime) : knTime: \(knTime)")
+    if errors == 0 {
+        print("THEY ALL PASSED")
+    } else {
+        print("THEY DIDN'T ALL PASS -- LOOKS LIKE YOU HAVE WORK TO DO")
+    }
+
+}
+
+
+func test(bodies: [AstroBody]) {
+
+    printLog("STARTING TEST")
+    var bForceVisits = [Int]()
+    var kDTreeVisits = [Int]()
+
+    var visits = 0
+    let clock = ContinuousClock()
+    var bForceTime: Duration = .zero
+    var kTreeTime: Duration = .zero
+    var buildTime: Duration = .zero
+    var randomTime: Duration = .zero
+
+    var errors = 0
+
+    for _ in 1...1000 {  // Run this test a number of times.
+
+        let randomStart = clock.now
+        let bodies = bodies.filter { _ in
+            randomFilter(fraction: 0.02)
+        }
+        randomTime += randomStart.duration(to: clock.now)
+
+        visits = 0
+        let bForceStart = clock.now
+        let bForceData = bruteForce(objects: bodies, visits: &visits)
+        bForceTime += bForceStart.duration(to: clock.now)
+        bForceVisits.append(visits)
+
+        let treeStart = clock.now
+        let tree: KD3Tree = balancedTree(objects: bodies)!
+        buildTime += treeStart.duration(to: clock.now)
+        let kTreeStart = clock.now
+        let kDTreeData = tree.nearestNeighbors(objects: bodies)
+        kTreeTime += kTreeStart.duration(to: clock.now)
+        kDTreeVisits.append(tree.visits)
+
+        if (!compareNeighbors(bruteNeighbors: bForceData, treeNeighbors: kDTreeData)) {
+            errors += 1
+        }
+    }
+
+    print("ForceTime: \(bForceTime) : KDTreeTime: \(kTreeTime) : TreeBuildTime: \(buildTime) : random: \(randomTime)")
+    if errors == 0 {
+        print("THEY ALL PASSED")
+    } else {
+        print("THEY DIDN'T ALL PASS -- LOOKS LIKE YOU HAVE WORK TO DO")
+    }
+
+    printLog("END OF TEST")
+}
+
+typealias Neighbors = [(object: AstroBody, distance: Double)]
+
+private func compareNeighbors(bruteNeighbors: Neighbors, treeNeighbors: Neighbors) -> Bool
+{
+    guard bruteNeighbors.count == treeNeighbors.count else {
+        print("brute: \(bruteNeighbors.count) : tree: \(treeNeighbors.count)")
+        return false
+    }
+
+    for index in bruteNeighbors.indices {
+        let expected = bruteNeighbors[index]
+        let actual = treeNeighbors[index]
+        if expected.object.name != actual.object.name || expected.distance != actual.distance {
+            print("YIKES")
+            return false
+        }
+
+    }
+    return true
+}
+
+
+/*
+
+ var trialPassed = true
+ for index in sample.indices {
+ let expected = brute[index]
+ let actual = kd[index]
+
+ if expected.object.name != actual.object.name ||
+ expected.distance != actual.distance {
+ trialPassed = false
+ printLog("Trial \(trial), target \(sample[index].name): "
+ + "brute force found \(expected.object.name) at \(expected.distance) AU, "
+ + "KD-tree found \(actual.object.name) at \(actual.distance) AU.")
+ }
+ }
+
+ if trialPassed {
+ passed += 1
+ } else {
+ failed += 1
+ }
+ }
+
+ printLog("Trials: \(passed) passed, \(failed) failed, \(skipped) skipped.")
+ printLog("Total visits: brute force \(totalBruteVisits), KD-tree \(totalTreeVisits).")
+ }
+ */

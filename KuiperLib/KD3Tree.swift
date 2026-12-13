@@ -240,34 +240,36 @@ extension KD3Tree {
 
 /// K-OBJECTS
 
-/// Find up to K nearest neighbor objects for each object.
+/// Find up to K nearest Objects for each Object.
 ///
 extension KD3Tree {
-    /// Return up to k nearest neighbors for each object, in input order.
-    public func kNearestNeighbors(
-        objects: [Object], k: Int
-    ) -> [[(object: Object, distance: Double)]] {
+
+    /// Return up to the k nearest Objects for each Object.
+    ///
+    public func kNearestNeighbors(objects: [Object], k: Int)
+        -> [[(object: Object, distance: Double)]] {
+
         precondition(k >= 0, "k must be nonnegative")
         visits = 0
-
-        return objects.map { searchKNearestNeighbors(to: $0, k: k) }
+        return objects.map {
+            searchKNearestNeighbors(to: $0, k: k)
+        }
     }
 
-    /// Return up to k nearest neighbors for one object.
-    public func kNearestNeighbors(
-        object: Object, k: Int
-    ) -> [(object: Object, distance: Double)] {
+    /// Return up to the k nearest Objects for one object.
+    ///
+    public func kNearestNeighbors(object: Object, k: Int)
+        -> [(object: Object, distance: Double)] {
+
         precondition(k >= 0, "k must be nonnegative")
         visits = 0
-
         return searchKNearestNeighbors(to: object, k: k)
     }
 
-    /// Search for one object, adding to the current visit count.
-    private func searchKNearestNeighbors(
-        to object: Object, k: Int
-    ) -> [(object: Object, distance: Double)] {
-        guard k > 0 else { return [] }
+    /// Search for one Object, adding to the visit count.
+    ///
+    private func searchKNearestNeighbors(to object: Object, k: Int)
+        -> [(object: Object, distance: Double)] {
 
         var queue = KD3Queue<Object>(size: k)
         kNearestNeighbors(object: object, node: root, queue: &queue)
@@ -278,6 +280,7 @@ extension KD3Tree {
     }
 
     /// Visit a node and search its branches for eligible neighbors.
+    ///
     private func kNearestNeighbors(
         object: Object,
         node: KD3Node<Object>?,
