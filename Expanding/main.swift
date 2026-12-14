@@ -3,19 +3,19 @@
 //  Expanding
 //
 //  Created by Thomas Wetmore on 2 December 2026.
-//  Last changed on 8 December 2026.
+//  Last changed on 13 December 2026.
 //
 
 import Foundation
 import KuiperLib
 
-print("\(logTime()): Starting program.")
+printLog("Starting program.")
 
-let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
+let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant13122026.txt"
 var time = AstroTime.now()
 
 var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
-print("\(logTime()): Read \(bodies.count) AstroBodies from \(path)")
+printLog("Read \(bodies.count) AstroBodies from \(path)")
 
 // Filter out certain bodies.
 var (minLength, maxLength, maxInclination) = (25.0, 65.0, degreesToRadians(90)) // For Kuiper belt
@@ -24,7 +24,7 @@ bodies = bodies.filter {
     $0.inclination <= maxInclination
 }
 
-// Iterate ahead.
+// Iterate into the future.
 var visits = 0
 var lastNeighbors = [(object: AstroBody, distance: Double)]()
 
@@ -36,21 +36,28 @@ for _ in 1...10 {
         body.setHeliocentric(time: time)
         return body
     }
-    // Create the balanced KD3Tree for the objects at their current  positions.
+    
+    // Create the balanced KD3Tree for the objects at their current positions.
     guard let tree = balancedTree(objects: bodies) else {
-        print("Could not create the balanced tree")
+        printLog("Could not create the balanced tree")
         exit(1)
     }
-    // Get the nearest neighbor distances with means and medians.
+
+    // Get the nearest neighbors and distances with means and medians.
     let neighbors: [(object: AstroBody, distance: Double)] =
         tree.nearestNeighbors(objects: bodies)
     let (mean, median) = meanAndMedian(numbers: neighbors.map { $0.distance })
 
+    // If this is the first iteration skip the update operations.
     if lastNeighbors.count != 0 {
 
+        // Sanity check; all neighbor sets must have the same number of bodies.
         precondition(lastNeighbors.count == neighbors.count)
 
+        // Array to hold the changes for the last increment.
         var changes = [(old: Double, new: Double, sep: Double)]()
+
+        // Create the index to make body names to bodies.
         let bodiesByName = Dictionary(uniqueKeysWithValues: bodies.map { ($0.name, $0) })
 
         for (old, new) in zip(lastNeighbors, neighbors) {
@@ -60,12 +67,12 @@ for _ in 1...10 {
                 changes.append((old: old.distance, new: new.distance, sep: separation))
             }
         }
-        print("\(time); Mean=\(mean.format(10)); Median=\(median.format(10)); Visits=\(tree.visits); Same=\(neighbors.count - changes.count)")
+        print("epoch: \(time)\nmean: \(mean.format(10)); med: \(median.format(10)); visits: \(tree.visits); same: \(neighbors.count - changes.count)")
         print(NeighborComparison(changes: changes))
         print()
     }
 
-    time = time + 1.0 // One time increment later.
+    time = time + 10.0 // One time increment later.
     lastNeighbors = neighbors
 
 }
@@ -77,8 +84,8 @@ struct NeighborComparison: CustomStringConvertible {
 
     var description: String {
         let formattedChanges = changes.map { change in
-            "(old: \(change.old.format(4)), new: \(change.new.format(4)), sep: \(change.sep.format(4)))"
+            "    old: \(change.old.format(4)), new: \(change.new.format(4)), sep: \(change.sep.format(4))"
         }
-        return "(changes: \(formattedChanges.joined(separator: ", ")))"
+        return "\(formattedChanges.joined(separator: "\n"))"
     }
 }

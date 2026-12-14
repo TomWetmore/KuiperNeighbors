@@ -25,6 +25,7 @@
             "KD3Tree.swift",
             "MPCBodies.swift",
             "Matrix.swift",
+            "Utilities.swift",
             "Vector.swift",
           ],
         },

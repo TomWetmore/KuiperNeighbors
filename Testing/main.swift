@@ -62,7 +62,8 @@ func testMain() throws {
 	var allAstroBodies = try getAstroBodiesFromMPCFile(path, time: time)
     var astroBodies = allAstroBodies
 
-    testTwo(bodies: allAstroBodies)
+    //testTwo(bodies: allAstroBodies)
+    testTwoNew(bodies: allAstroBodies)
     exit(0)
 
 	// Filter the AstroBodies by randomly removing a fraction.
@@ -577,6 +578,49 @@ private func compareNeighbors(bruteNeighbors: Neighbors, treeNeighbors: Neighbor
     return true
 }
 
+private func testTwoNew(bodies: [AstroBody]) {
+
+    printLog("Starting K Test")
+
+    var nnTime: Duration = .zero
+    var knTime: Duration = .zero
+    var nnVisits = 0
+    var knVisits = 0
+    var errors = 0
+
+    for _ in 1...1000 {
+
+        let bodies = bodies.filter { _ in
+            randomFilter(fraction: 0.02)
+        }
+
+        let tree: KD3Tree = balancedTree(objects: bodies)!
+
+        let (nn, nnElapsed) = timed {
+            tree.nearestNeighbors(objects: bodies)
+        }
+        nnTime += nnElapsed
+        nnVisits += tree.visits
+
+        let (knn, knnElapsed) = timed {
+            tree.kNearestNeighbors(objects: bodies, k: 1).map { $0[0]}
+        }
+        knTime += knnElapsed
+        knVisits += tree.visits
+
+        if (!compareNeighbors(bruteNeighbors: nn, treeNeighbors: knn)) {
+            errors += 1
+        }
+
+    }
+    print("nnTime: \(nnTime) : knTime: \(knTime)")
+    print("nnVisits: \(nnVisits) : knVisits: \(knVisits)")
+    if errors == 0 {
+        print("THEY ALL PASSED")
+    } else {
+        print("THEY DIDN'T ALL PASS -- LOOKS LIKE YOU HAVE WORK TO DO")
+    }
+}
 
 /*
 
