@@ -3,7 +3,7 @@
 //  Clustering
 //
 //  Created by Thomas Wetmore on 14 December 2026.
-//  Last changed on 14 December 2026.
+//  Last changed on 15 December 2026.
 //
 
 import Foundation
@@ -44,5 +44,8 @@ var edges = zip(bodies, neighbors).map { (body, neighbor) in
     Edge(start: body, end: neighbor.object, distance: neighbor.distance) }
 
 edges.sort { $0.distance < $1.distance }
+
+
+someKruskalStuff()
 
 print("goodbye")
