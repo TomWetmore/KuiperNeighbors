@@ -46,6 +46,6 @@ var edges = zip(bodies, neighbors).map { (body, neighbor) in
 edges.sort { $0.distance < $1.distance }
 
 
-someKruskalStuff()
+kruskal()
 
 print("goodbye")

@@ -17,9 +17,22 @@ struct Edge {
 }
 
 
+/// Kruskal's algorithm.
+///
+/// The for edge in the edges loop is the core of Kruskal's algorithm. The edges are sorted by
+/// distance as needed by the algorithm.
+/// 
+/// For each edge, groups.union(start, end) checks whether the endpoints are in separate components.
+/// If they are, it merges the components and you keep the edge. If they’re already connected,
+/// keeping the edge would create a cycle, so you skip it.
+///
+/// The code after that loop counts component sizes and prints the histogram. With your
+/// current nearest-neighbor edge list, the algorithm computes a minimum spanning forest
+/// of that graph. Kruskal can only use the edges you give it, so connections between those
+/// 2,077 components would require additional candidate edges.
 
 
-func someKruskalStuff() {
+func kruskal() {
 
     // Create a dictionary to look up bodies by name and returns Int index offset.
     let indexByName = Dictionary(uniqueKeysWithValues:
@@ -60,18 +73,40 @@ func someKruskalStuff() {
     }
 }
 
+/// UnionFind tracks which bodies are connected as you process edges. Each body starts in
+/// its own group, with its parent index pointing to itself.
+///
+/// find(i) follows parent indices until it reaches a root, the representative of the group.
+/// It also points the entries it visited directly at that root, so future lookups take fewer
+/// steps.
+///
+/// union(i, j) finds both roots. If they’re different, it attaches the smaller group’s root
+/// to the larger group’s root and returns true. If they’re the same, it returns false because
+/// the bodies are already connected.
+///
+/// In the Kruskal loop, true means keep the edge. For example, once A → B has joined A and B,
+/// B → A finds the same root for both bodies and gets skipped. The parent indices track group
+/// membership, while your forest array holds the actual edges.
 
 struct UnionFind {
-    private var parent: [Int]
-    private var size: [Int]
 
+    private var parent: [Int]  // Array of integers from 0 to count - 1.
+    private var size: [Int]  // Array of integers.
+
+    /// Create a UnionFind.
+    ///
     init(count: Int) {
-        parent = Array(0..<count)
-        size = Array(repeating: 1, count: count)
+
+        // Array where bodies point to their parents, initialized to all bodies pointing
+        // to themselves.
+        parent = Array(0..<count)  // Array of integers, 0 to count - 1.
+        size = Array(repeating: 1, count: count)  // Array of count 1's
     }
 
     /// Return the representative of the group containing index.
+    ///
     mutating func find(_ index: Int) -> Int {
+
         var root = index
         while parent[root] != root {
             root = parent[root]
