@@ -1,0 +1,48 @@
+//
+//  main.swift
+//  Clustering
+//
+//  Created by Thomas Wetmore on 14 December 2026.
+//  Last changed on 14 December 2026.
+//
+
+import Foundation
+import KuiperLib
+
+printLog("Starting program.")
+
+let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant13122026.txt"
+var time = AstroTime.now()
+
+var bodies: [AstroBody] = try getMPCBodiesFrom(path: path)
+printLog("Read \(bodies.count) AstroBodies from \(path)")
+
+// Filter out certain bodies.
+var (minLength, maxLength, maxInclination) = (25.0, 65.0, degreesToRadians(90)) // For Kuiper belt
+bodies = bodies.filter {
+    $0.semimajorAxis >= minLength && $0.semimajorAxis <= maxLength &&
+    $0.inclination <= maxInclination
+}
+
+// Set the heliocentric coordinates of the bodies for the current time.
+bodies = bodies.map {
+    var body = $0
+    body.setHeliocentric(time: time)
+    return body
+}
+
+// Create the balanced KD3Tree for the objects at their current positions.
+guard let tree = balancedTree(objects: bodies) else {
+    printLog("Could not create the balanced tree")
+    exit(1)
+}
+
+// Get the nearest neighbors to all the AstroBodies.
+let neighbors = tree.nearestNeighbors(objects: bodies)
+
+var edges = zip(bodies, neighbors).map { (body, neighbor) in
+    Edge(start: body, end: neighbor.object, distance: neighbor.distance) }
+
+edges.sort { $0.distance < $1.distance }
+
+print("goodbye")

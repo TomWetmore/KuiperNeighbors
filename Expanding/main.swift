@@ -28,7 +28,10 @@ bodies = bodies.filter {
 var visits = 0
 var lastNeighbors = [(object: AstroBody, distance: Double)]()
 
-for _ in 1...10 {
+// Recompute posititions and neighbors in a loop at many increments of time. See how
+// things have changed after each increment.
+
+for _ in 1...100 {
 
     // Set the heliocentric coordinates of the bodies for the current time.
     bodies = bodies.map {
@@ -38,17 +41,19 @@ for _ in 1...10 {
     }
     
     // Create the balanced KD3Tree for the objects at their current positions.
+    // A new tree is required for each iteration.
     guard let tree = balancedTree(objects: bodies) else {
         printLog("Could not create the balanced tree")
         exit(1)
     }
 
-    // Get the nearest neighbors and distances with means and medians.
+    // Get the nearest neighbors and distances with means and medians. These also
+    // vary every time increment.
     let neighbors: [(object: AstroBody, distance: Double)] =
         tree.nearestNeighbors(objects: bodies)
     let (mean, median) = meanAndMedian(numbers: neighbors.map { $0.distance })
 
-    // If this is the first iteration skip the update operations.
+    // If this is the first iteration skip the delta calculations.
     if lastNeighbors.count != 0 {
 
         // Sanity check; all neighbor sets must have the same number of bodies.
@@ -57,18 +62,21 @@ for _ in 1...10 {
         // Array to hold the changes for the last increment.
         var changes = [(old: Double, new: Double, sep: Double)]()
 
-        // Create the index to make body names to bodies.
+        // Create an index to map bodies to their latest positions. We need to know where
+        // all the bodies that were nearest neighbors last iteration are now.
         let bodiesByName = Dictionary(uniqueKeysWithValues: bodies.map { ($0.name, $0) })
 
         for (old, new) in zip(lastNeighbors, neighbors) {
             if old.object.name != new.object.name {
-                let oldNeighborNow = bodiesByName[old.object.name]!
-                let separation = (oldNeighborNow.position - new.object.position).length
+
+                // Find the distance between the previous nearest neighbor and the current one.
+                let oldNeighbor = bodiesByName[old.object.name]!
+                let separation = (oldNeighbor.position - new.object.position).length
                 changes.append((old: old.distance, new: new.distance, sep: separation))
             }
         }
-        print("epoch: \(time)\nmean: \(mean.format(10)); med: \(median.format(10)); visits: \(tree.visits); same: \(neighbors.count - changes.count)")
-        print(NeighborComparison(changes: changes))
+        print("epoch: \(time)\nmean: \(mean.format(8)); med: \(median.format(8)); visits: \(tree.visits); same: \(neighbors.count - changes.count)")
+        //print(NeighborComparison(changes: changes))
         print()
     }
 
@@ -76,6 +84,8 @@ for _ in 1...10 {
     lastNeighbors = neighbors
 
 }
+
+printLog("Program ended.")
 
 
 struct NeighborComparison: CustomStringConvertible {

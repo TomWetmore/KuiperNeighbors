@@ -48,6 +48,8 @@ let checkTwoNearestByPoints = true
 let checkTwoNearestByObjects = true
 let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt"
 
+testKruskal()
+
 try testMain() // According to ChatGPT, I don't have to call a main function like this.
 
 func testMain() throws {
