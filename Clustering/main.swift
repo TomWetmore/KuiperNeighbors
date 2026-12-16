@@ -40,12 +40,26 @@ guard let tree = balancedTree(objects: bodies) else {
 // Get the nearest neighbors to all the AstroBodies.
 let neighbors = tree.nearestNeighbors(objects: bodies)
 
+let neighbors2 = tree.kNearestNeighbors(objects: bodies, k: 2)
+
 var edges = zip(bodies, neighbors).map { (body, neighbor) in
     Edge(start: body, end: neighbor.object, distance: neighbor.distance) }
 
+var edges2 = zip(bodies, neighbors2).flatMap { (body, neighbors) in
+    neighbors.map { neighbor in
+        Edge(start: body, end: neighbor.object, distance: neighbor.distance)
+    }
+}
+
+
+
+
 edges.sort { $0.distance < $1.distance }
+edges2.sort { $0.distance < $1.distance }
 
 
-kruskal()
+kruskal(edges: edges)
+
+kruskal(edges: edges2)
 
 print("goodbye")

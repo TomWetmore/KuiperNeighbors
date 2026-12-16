@@ -32,7 +32,7 @@ struct Edge {
 /// 2,077 components would require additional candidate edges.
 
 
-func kruskal() {
+func kruskal(edges: [Edge]) {
 
     // Create a dictionary to look up bodies by name and returns Int index offset.
     let indexByName = Dictionary(uniqueKeysWithValues:
