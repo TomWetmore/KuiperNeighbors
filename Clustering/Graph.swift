@@ -71,6 +71,27 @@ func kruskal(edges: [Edge]) {
     for (size, count) in componentsBySize.sorted(by: { $0.key < $1.key }) {
         printLog("\(count) components of size \(size)")
     }
+
+    // OKAY, TIME TO GET STATISTICS.
+
+    // 1. Get the Components
+    let components = getComponents(bodies: bodies, groups: &groups)
+
+    for component in components where component.size < 100 {
+
+        guard let stats = component.distanceStatistics(),
+              let isolation = component.isolation(from: bodies)
+                else { continue }
+
+        printLog("""
+        Size: \(component.size) \
+        Diameter: \(stats.diameter.format(4)) \
+        Min: \(stats.minDistance.format(4)) \
+        Mean: \(stats.meanDistance.format(4)) \
+        MeanNND: \(stats.meanNND.format(4)) \
+        Isolation: \(isolation.format(4))
+        """)
+    }
 }
 
 /// UnionFind tracks which bodies are connected as you process edges. Each body starts in
