@@ -29,7 +29,7 @@ struct ContentView: View {
                 Toggle("20 AU rings", isOn: $rings)
                 Button("Open MPC file…") { choosing = true }
                     .keyboardShortcut("o")
-                Slider(value: $years, in: -500...500, step: 1)
+                //Slider(value: $years, in: -500...500, step: 1)
             }
             .padding()
 
@@ -77,58 +77,76 @@ struct BeltPlot {
     
     let file: String
     let epoch: String
-    let points: [CGPoint]  // Still in AU
+    let points: [CGPoint]  // Projected XY coordinates in AU.
     let radius: CGFloat
 
     init(url: URL) throws {
-        // The library reader assumes fixed columns and a valid century code.
-        let text = try String(contentsOf: url, encoding: .utf8)
-        for line in text.split(whereSeparator: { $0.isNewline }) {
-            let bytes = line.utf8
-            guard bytes.count >= 194, bytes.allSatisfy({ $0 < 128 }),
-                  (73...75).contains(bytes[bytes.index(bytes.startIndex, offsetBy: 20)])
-                    else { throw CocoaError(.fileReadCorruptFile) }
-        }
 
-        let time = AstroTime.now() + (-1000.0)
+        let time = AstroTime.now()
         let bodies = try getMPCBodiesFrom(path: url.path)
         var positions = [CGPoint]()
-        var farthest = 0.0
+        var farthest = 0.0  // Projected XY distance of the farthest body from the sun in AU.
         for var body in bodies {
             guard (25.0...65.0).contains(body.semimajorAxis),
-                  body.inclination <= Double.pi / 2 else { continue }
+                  body.inclination <= Double.pi / 2 else {
+                continue
+            }
+            // Compute and set the heliocentric coordinates in AU.
             body.setHeliocentric(time: time)
+
+            // Get the 3D heliocentric Vector position of the body.
             let p = body.position
-            guard p.x.isFinite, p.y.isFinite else { throw CocoaError(.fileReadCorruptFile) }
+            guard p.x.isFinite, p.y.isFinite else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+
+            // Project the position onto the XY plane, keeping AU as the unit.
             positions.append(CGPoint(x: p.x, y: p.y))
             farthest = max(farthest, hypot(p.x, p.y))
         }
-        guard !positions.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+        guard !positions.isEmpty else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
         file = url.lastPathComponent
         epoch = time.description
         points = positions
+        // Round the plot radius up to a multiple of 10 AU,
+        // with a minimum radius of 20 AU.
         radius = max(20, ceil(farthest / 10) * 10)
     }
 }
 
+/// Canvas View for the Kuiper Belt.
+///
 struct BeltCanvas: View {
-    let plot: BeltPlot
-    let rings: Bool
+
+    let plot: BeltPlot // The data for the View, primarily body locations.
+    let rings: Bool  // Whether the AU circles should be drawn.
 
     var body: some View {
         Canvas { context, size in
+
+            // The center of the Canvas in screen coordinates.
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            // One scale for both axes keeps circles circular.
+
+            // Compute the number of screen points per AU.
+            // Use the same scale for both axes to preserve the geometry.
+            // Leave a 5 percent margin on either side of the shorter dimension.
             let scale = 0.45 * min(size.width, size.height) / plot.radius
 
+            // Given the AU coordinates of a body, convert it to Canvas coordinates.
             func screen(_ p: CGPoint) -> CGPoint {
                 CGPoint(x: center.x + scale * p.x, y: center.y - scale * p.y)
             }
 
+            // Return the bounding rectangle of a circle with center p
+            // and radius r expressed in Canvas coordinates.
             func circle(_ p: CGPoint, _ r: CGFloat) -> CGRect {
                 CGRect(x: p.x - r, y: p.y - r, width: 2*r, height: 2*r)
             }
 
+            // If AU rings are selected draw them around the center of the Canvas.
             if rings {
                 for au in stride(from: 20, through: Int(plot.radius), by: 20) {
                     let r = CGFloat(au) * scale
@@ -139,6 +157,7 @@ struct BeltCanvas: View {
                 }
             }
 
+            // Create and render a path that holds all the bodies.
             var dots = Path()
             for p in plot.points {
                 dots.addEllipse(in: circle(screen(p), 1.1))
