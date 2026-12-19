@@ -92,8 +92,10 @@ struct ContentView: View {
     }
 }
 
-/// Read and filter once. Recompute the projection only when the epoch changes.
+/// Read and filter the bodies once. Recompute their projections when the epoch changes.
+///
 struct BeltPlot {
+
     let file: String
     let radius: CGFloat
     private let bodies: [AstroBody]
@@ -112,13 +114,16 @@ struct BeltPlot {
             (25.0...65.0).contains($0.semimajorAxis) && $0.inclination <= Double.pi / 2
         }
 
+        // To keep track of Pluto.
         plutoIndex = bodies.firstIndex {
             $0.name == "(134340) Pluto"
         }
 
-        // At aphelion a body is a(1 + e) AU from the Sun.
-        // Fit every orbit so moving the slider never changes the scale.
-        let distances = bodies.map { $0.semimajorAxis * (1 + $0.eccentricity) }
+        // Find the furthest aphelion among the bodies. Use that distance to
+        // fit the orbits so moving the slider never changes the scale.
+        let distances = bodies.map {
+            $0.semimajorAxis * (1 + $0.eccentricity)
+        }
         guard let farthest = distances.max(), farthest.isFinite else {
             throw CocoaError(.fileReadCorruptFile)
         }
