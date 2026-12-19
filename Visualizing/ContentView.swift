@@ -3,10 +3,8 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 17 December 2026.
-//  Last changed on 17 December 2026.
+//  Last changed on 18 December 2026.
 //
-
-import SwiftUI
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -22,6 +20,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Top bar of the window.
             HStack {
                 Text("Kuiper Belt").font(.title2.bold())
                 Text("XY projection").foregroundStyle(.secondary)
@@ -29,10 +28,10 @@ struct ContentView: View {
                 Toggle("20 AU rings", isOn: $rings)
                 Button("Open MPC file…") { choosing = true }
                     .keyboardShortcut("o")
-                //Slider(value: $years, in: -500...500, step: 1)
             }
             .padding()
 
+            // Middle section of the window -- the plot.
             ZStack {
                 Color(red: 0.025, green: 0.055, blue: 0.105)
                 if let plot {
@@ -43,7 +42,21 @@ struct ContentView: View {
                 }
             }
 
+            // Bottom bar of the window.
             if let plot {
+                HStack {
+                    Text("−500")
+                    Slider(value: $years, in: -500...500, step: 1)
+                        .accessibilityLabel("Years from catalog opening")
+                    Text("+500")
+                    Text("\(Int(years)) yr")
+                        .monospacedDigit()
+                        .frame(width: 75, alignment: .trailing)
+                    Button("Reset") { years = 0 }
+                        .disabled(years == 0)
+                }
+                .padding([.horizontal, .top])
+
                 HStack {
                     Text(plot.file)
                     Spacer()
@@ -55,42 +68,78 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 620, idealWidth: 850, minHeight: 500, idealHeight: 800)
+        .onChange(of: years) { _, offset in
+            do {
+                try plot?.update(years: offset)
+            } catch {
+                problem = String(describing: error)
+            }
+        }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.plainText]) { result in
             do {
                 let url = try result.get()
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
                 plot = try BeltPlot(url: url)
+                years = 0
             } catch {
                 problem = String(describing: error)
             }
         }
-        .alert("Could not load catalog", isPresented: Binding(
+        .alert("Could not plot catalog", isPresented: Binding(
             get: { !problem.isEmpty }, set: { if !$0 { problem = "" } }
         )) { Button("OK") { problem = "" } } message: { Text(problem) }
     }
 }
 
-/// Compute positions once per file, independently of window resizing.
-///
+/// Read and filter once. Recompute the projection only when the epoch changes.
 struct BeltPlot {
-    
     let file: String
-    let epoch: String
-    let points: [CGPoint]  // Projected XY coordinates in AU.
     let radius: CGFloat
+    private let bodies: [AstroBody]
+    private let initialTime: Date
+
+    private(set) var epoch = ""
+    private(set) var points = [CGPoint]()  // Projected XY coordinates in AU.
+
+    let plutoIndex: Int?
 
     init(url: URL) throws {
 
-        let time = AstroTime.now()
-        let bodies = try getMPCBodiesFrom(path: url.path)
+        file = url.lastPathComponent
+        initialTime = Date()
+        bodies = try getMPCBodiesFrom(path: url.path).filter {
+            (25.0...65.0).contains($0.semimajorAxis) && $0.inclination <= Double.pi / 2
+        }
+
+        plutoIndex = bodies.firstIndex {
+            $0.name == "(134340) Pluto"
+        }
+
+        // At aphelion a body is a(1 + e) AU from the Sun.
+        // Fit every orbit so moving the slider never changes the scale.
+        let distances = bodies.map { $0.semimajorAxis * (1 + $0.eccentricity) }
+        guard let farthest = distances.max(), farthest.isFinite else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        radius = max(20, ceil(farthest / 10) * 10)
+        try update(years: 0)
+    }
+
+    mutating func update(years: Double) throws {
+        
+        // Use the same starting time even when moving backwards.
+        // Calendar handles dates before the Modified Julian Date origin in 1858.
+        let date = initialTime.addingTimeInterval(years * 365.25 * 86400)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let time = AstroTime(year: c.year!, month: c.month!, day: c.day!,
+                             hour: c.hour!, minute: c.minute!, second: Double(c.second!))
         var positions = [CGPoint]()
-        var farthest = 0.0  // Projected XY distance of the farthest body from the sun in AU.
+        positions.reserveCapacity(bodies.count)
+
         for var body in bodies {
-            guard (25.0...65.0).contains(body.semimajorAxis),
-                  body.inclination <= Double.pi / 2 else {
-                continue
-            }
             // Compute and set the heliocentric coordinates in AU.
             body.setHeliocentric(time: time)
 
@@ -102,18 +151,9 @@ struct BeltPlot {
 
             // Project the position onto the XY plane, keeping AU as the unit.
             positions.append(CGPoint(x: p.x, y: p.y))
-            farthest = max(farthest, hypot(p.x, p.y))
         }
-        guard !positions.isEmpty else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-
-        file = url.lastPathComponent
         epoch = time.description
         points = positions
-        // Round the plot radius up to a multiple of 10 AU,
-        // with a minimum radius of 20 AU.
-        radius = max(20, ceil(farthest / 10) * 10)
     }
 }
 
@@ -127,21 +167,20 @@ struct BeltCanvas: View {
     var body: some View {
         Canvas { context, size in
 
-            // The center of the Canvas in screen coordinates.
+            // Center of the Canvas in screen coordinates.
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
 
-            // Compute the number of screen points per AU.
-            // Use the same scale for both axes to preserve the geometry.
-            // Leave a 5 percent margin on either side of the shorter dimension.
-            let scale = 0.45 * min(size.width, size.height) / plot.radius
+            // Number of screen points per AU. Use the same scale on both axes. Leave
+            // margin on the sides of the shorter dimension.
+            let scale = 0.475 * min(size.width, size.height) / plot.radius
 
-            // Given the AU coordinates of a body, convert it to Canvas coordinates.
+            // Convert XY AU coordinates to XY Canvas coordinates.
             func screen(_ p: CGPoint) -> CGPoint {
                 CGPoint(x: center.x + scale * p.x, y: center.y - scale * p.y)
             }
 
-            // Return the bounding rectangle of a circle with center p
-            // and radius r expressed in Canvas coordinates.
+            // Return the bounding rectangle of a circle with center p and radius r
+            // expressed in Canvas coordinates.
             func circle(_ p: CGPoint, _ r: CGFloat) -> CGRect {
                 CGRect(x: p.x - r, y: p.y - r, width: 2*r, height: 2*r)
             }
@@ -151,19 +190,25 @@ struct BeltCanvas: View {
                 for au in stride(from: 20, through: Int(plot.radius), by: 20) {
                     let r = CGFloat(au) * scale
                     context.stroke(Path(ellipseIn: circle(center, r)),
-                                   with: .color(.white.opacity(0.22)), lineWidth: 0.7)
+                                   with: .color(.white.opacity(0.44)), lineWidth: 0.7)
                     context.draw(Text("\(au) AU").font(.caption).foregroundColor(.gray),
                                  at: CGPoint(x: center.x, y: center.y - r - 9))
                 }
             }
 
-            // Create and render a path that holds all the bodies.
+            // Create and render a path holding all the bodies.
             var dots = Path()
             for p in plot.points {
                 dots.addEllipse(in: circle(screen(p), 1.1))
             }
             context.fill(dots, with: .color(Color(red: 0.62, green: 0.86, blue: 1)))
             context.fill(Path(ellipseIn: circle(center, 5)), with: .color(.yellow))
+
+            // Draw Pluto in orange.
+            if let index = plot.plutoIndex {
+                let p = screen(plot.points[index])
+                context.fill(Path(ellipseIn: circle(p, 4)), with: .color(.orange))
+            }
         }
     }
 }
