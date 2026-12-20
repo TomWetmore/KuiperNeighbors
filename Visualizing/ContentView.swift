@@ -3,7 +3,7 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 17 December 2026.
-//  Last changed on 18 December 2026.
+//  Last changed on 19 December 2026.
 //
 
 import SwiftUI
@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var rings = true
     @State private var years = 0.0
 
+    @State private var filter = BeltFilter()
+
     var body: some View {
         VStack(spacing: 0) {
             // Top bar of the window.
@@ -31,11 +33,17 @@ struct ContentView: View {
             }
             .padding()
 
-            // Middle section of the window -- the plot.
+            // Middle section of the window -- the plot and controls.
             ZStack {
                 Color(red: 0.025, green: 0.055, blue: 0.105)
                 if let plot {
-                    BeltCanvas(plot: plot, rings: rings)
+                    HStack(spacing: 0) {
+                        BeltCanvas(plot: plot, rings: rings)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                        BeltFilterView(filter: $filter)
+                            .frame(width: 300)
+                    }
                 } else {
                     Text("Open a Distant.txt catalog to plot the belt.")
                         .foregroundStyle(.white)
@@ -92,20 +100,23 @@ struct ContentView: View {
     }
 }
 
-/// Read and filter the bodies once. Recompute their projections when the epoch changes.
+/// Read the AstroBodies and compute their heliocentric positions.
 ///
 struct BeltPlot {
 
-    let file: String
-    let radius: CGFloat
-    private let bodies: [AstroBody]
-    private let initialTime: Date
+    let file: String  // Last component of the URL path
+    let radius: CGFloat  // Computed radius of the display area in AU.
+    private let bodies: [AstroBody]  // The AstroBodies read from the MPC file.
+    private let initialTime: Date  // The initial time (when the proram starts).
 
     private(set) var epoch = ""
     private(set) var points = [CGPoint]()  // Projected XY coordinates in AU.
 
-    let plutoIndex: Int?
+    let plutoIndex: Int?  // Pluto's index in the Array of AstroBodies.
 
+    /// Read the AstroBodies from the MPC file. Gather a couple stats. Compute and assign
+    /// heliocentric coodinates of the bodies for the current time.
+    ///
     init(url: URL) throws {
 
         file = url.lastPathComponent
@@ -131,6 +142,8 @@ struct BeltPlot {
         try update(years: 0)
     }
 
+    /// Reassign the heliocentric coordintes to all AstroBodies for time passed in.
+    ///
     mutating func update(years: Double) throws {
         
         // Use the same starting time even when moving backwards.

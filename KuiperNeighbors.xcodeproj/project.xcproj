@@ -73,6 +73,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
+        "DEAD_CODE_STRIPPING": "YES",
         "DEVELOPMENT_TEAM": "22WT5TK79S",
         "EXECUTABLE_PREFIX": "lib",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -99,6 +100,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
+        "DEAD_CODE_STRIPPING": "YES",
         "DEVELOPMENT_TEAM": "22WT5TK79S",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -129,6 +131,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
+        "DEAD_CODE_STRIPPING": "YES",
         "DEVELOPMENT_TEAM": "22WT5TK79S",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -159,6 +162,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
+        "DEAD_CODE_STRIPPING": "YES",
         "DEVELOPMENT_TEAM": "22WT5TK79S",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "PRODUCT_NAME": "$(TARGET_NAME)",
@@ -188,6 +192,7 @@
         "CODE_SIGN_STYLE": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
         "CURRENT_PROJECT_VERSION": "1",
+        "DEAD_CODE_STRIPPING": "YES",
         "DEVELOPMENT_TEAM": "22WT5TK79S",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -247,6 +252,7 @@
     "CLANG_WARN_UNREACHABLE_CODE": "YES",
     "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
     "COPY_PHASE_STRIP": "NO",
+    "DEAD_CODE_STRIPPING": "YES",
     "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
     "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
     "DEVELOPMENT_TEAM": "22WT5TK79S",
@@ -275,7 +281,9 @@
     "MTL_FAST_MATH": "YES",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "SDKROOT": "macosx",
+    "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
   },
-  "last-upgrade": "27.2",
+  "last-upgrade": "27.3",
   "last-swift-update": "27.2",
 }
