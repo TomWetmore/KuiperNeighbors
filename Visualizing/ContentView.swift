@@ -25,13 +25,7 @@ struct ContentView: View {
     @State private var years = 0.0
 
     @State private var filter = BeltFilter()
-    //@State private var viewpoint = BeltViewpoint()
-    @State private var viewpoint: BeltViewpoint = {
-        var v = BeltViewpoint()
-        v.setViewpoint(azimuth: 0, elevation: .pi / 2)
-        return v
-    }()
-    //viewpoint.setViewpoint(azimuth: 0, elevation: .pi / 2)
+    @State private var viewpoint = BeltViewpoint()
 
 
     var body: some View {
@@ -39,7 +33,7 @@ struct ContentView: View {
             // Top bar of the window.
             HStack {
                 Text("Kuiper Belt").font(.title2.bold())
-                Text("XY projection").foregroundStyle(.secondary)
+                Text("Orthographic projection").foregroundStyle(.secondary)
                 Spacer()
                 Toggle("20 AU rings", isOn: $rings)
                 Button("Open MPC file…") { choosing = true }
@@ -59,9 +53,21 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                         // Right side shows controls.
-                        BeltFilterView(filter: $filter)
-                            .frame(width: 300)
-                            .background(.regularMaterial)
+                        // Right side shows controls.
+
+                        VStack(spacing: 0) {
+
+                            BeltFilterView(filter: $filter)
+
+                            Divider()
+
+                            BeltViewpointView(viewpoint: $viewpoint)
+
+                            Spacer()
+
+                        }
+                        .frame(width: 300)
+                        .background(.regularMaterial)
                     }
                 } else {
                     Text("Open a Distant.txt catalog to plot the belt.")
@@ -87,8 +93,9 @@ struct ContentView: View {
                 HStack {
                     Text(plot.file)
                     Spacer()
-                    Text("\(plot.points.count) bodies")
+                    Text("\(plot.bodies.filter { filter.includes($0) }.count) bodies")
                     Text(plot.epoch + " UTC")
+                        .font(.system(.callout, design: .monospaced))
                 }
                 .font(.callout.monospacedDigit())
                 .padding()

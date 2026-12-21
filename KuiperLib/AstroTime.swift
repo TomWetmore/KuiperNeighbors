@@ -20,8 +20,10 @@ public struct AstroTime : CustomStringConvertible, Comparable {
     public let second: Double // 0.0...60.0 (allow leap second)
 
     /// String description of this AstroTime.
+    /// String description of this AstroTime.
     public var description: String {
-        return "\(AstroTime.monthAbbrevs[month-1]) \(day), \(year) \(hour):\(minute):\(second.format(0))"
+        let time = String(format: "%02d:%02d:%02.0f", hour, minute, second)
+        return "\(AstroTime.monthAbbrevs[month-1]) \(day), \(year) \(time)"
     }
 
     /// Return valid AstroTime or nil. Does argument checking.
