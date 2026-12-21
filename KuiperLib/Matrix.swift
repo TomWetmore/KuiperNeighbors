@@ -2,35 +2,31 @@
 //  Matrix.swift
 //  AstronomyKit
 //
-//  Created by Thomas Wetmore on 8/21/2014.
-//  Last changed on 3/4/2022.
-//  Copyright (c) 2014-2022 Deadends Software. All rights reserved.
+//  Created by Thomas Wetmore on 21 August 2014.
+//  Last changed on 21 December 2026.
 //
 
 import Darwin // sin, cos.
 
-// Instances of this struct are three by three matrices of doubles.
+/// Instances of this struct are three by three matrices of doubles.
+///
 public struct Matrix : CustomStringConvertible {
 
-    // MARK: Stored Instance Properties
     public private(set) var top = Vector(0, 0, 0) // Top row vector in matrix.
     public private(set) var mid = Vector(0, 0, 0) // Middle row vector in matrix.
     public private(set) var bot = Vector(0, 0, 0) // Bottom row vector in matrix.
 
-    //public private(set) var left = (x: 0, y: 0, z: 0) // Left column vector of matrix
-
-    // MARK: Computed Instance Properties
     public var description: String { "\(top)\n\(mid)\n\(bot)" } // Description of this matrix.
 
-    // MARK: Stored Type Properties
-    // Zero Matrix.
+    /// Zero Matrix.
     public static let zero = Matrix(top: Vector.zero, mid: Vector.zero, bot: Vector.zero)
-    // Identity Matrix.
+
+    /// Identity Matrix.
     public static let identity = Matrix(top: Vector.i, mid: Vector.j, bot: Vector.k)
 
-    // MARK: Subscripts
-    // Subscript [i, j] returns the element in ith row and jth column.
-    // An out of bounds index causes a fatal error.
+    /// Subscript [i, j] returns the element in ith row and jth column.
+    /// An out of bounds index causes a fatal error.
+    ///
     public subscript (row: Int, col: Int) -> Double {
         if row < 0 || row >= 3 || col < 0 || col >= 3 {
             fatalError("Subscript out of bounds: [\(row),\(col)]")
@@ -44,8 +40,8 @@ public struct Matrix : CustomStringConvertible {
         }
     }
 
-    // MARK: Type Methods
-    // Return x-axis rotation Matrix.
+    /// Return x-axis rotation Matrix.
+    ///
     public static func rotateX (angle: Double) -> Matrix {
         let s = sin(angle)
         let c = cos(angle)
@@ -55,7 +51,8 @@ public struct Matrix : CustomStringConvertible {
         return Matrix(top: top, mid: mid, bot: bot)
     }
 
-    // Return y-axis rotation Matrix.
+    /// Return y-axis rotation Matrix.
+    ///
     public static func rotateY (angle: Double) -> Matrix {
         let s = sin(angle)
         let c = cos(angle)
@@ -65,18 +62,19 @@ public struct Matrix : CustomStringConvertible {
         return Matrix(top: top, mid: mid, bot: bot)
     }
 
-    // Return z-axis rotation Matrix.
+    /// Return z-axis rotation Matrix.
+    ///
     public static func rotateZ (angle: Double) -> Matrix {
         let s = sin(angle)
         let c = cos(angle)
         let top = Vector(c, -s, 0)
         let mid = Vector(s,  c, 0)
-        let bot = Vector(0,  0, 0)
+        let bot = Vector(0,  0, 1)
         return Matrix(top: top, mid: mid, bot: bot)
     }
 
-    // MARK: Instance Methods
-    // Return transpose Matrix.
+    /// Return transpose Matrix.
+    ///
     public func transpose () -> Matrix {
         let newTop = Vector(top.x, mid.x, bot.x)
         let newMid = Vector(top.y, mid.y, bot.y)
@@ -85,13 +83,14 @@ public struct Matrix : CustomStringConvertible {
     }
 }
 
-// MARK: Global Operators
-// Post-multiply a Matrix by a Vector, yielding a Vector.
+/// Post-multiply a Matrix by a Vector, yielding a Vector.
+///
 public func * (lhs: Matrix, rhs: Vector) -> Vector {
     return Vector(x: dot(lhs.top, rhs), y: dot(lhs.mid, rhs), z: dot(lhs.bot, rhs))
 }
 
-// Pre-multiply a Matrix by a Vector, yielding a Vector.
+/// Pre-multiply a Matrix by a Vector, yielding a Vector.
+///
 public func * (lhs: Vector, rhs: Matrix) -> Vector {
     let x = lhs.x*rhs[0, 0] + lhs.y*rhs[1, 0] + lhs.z*rhs[2, 0]
     let y = lhs.x*rhs[0, 1] + lhs.y*rhs[1, 1] + lhs.z*rhs[2, 1]
@@ -99,7 +98,8 @@ public func * (lhs: Vector, rhs: Matrix) -> Vector {
     return Vector(x, y, z)
 }
 
-// Multipy two Matrices, yielding a Matrix.
+/// Multipy two Matrices, yielding a Matrix.
+///
 public func * (lhs: Matrix, rhs: Matrix) -> Matrix {
     let lft = Vector(rhs[0,0], rhs[1,0], rhs[2,0])
     let dim = Vector(rhs[0,1], rhs[1,1], rhs[2,1])
