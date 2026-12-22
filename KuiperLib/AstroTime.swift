@@ -3,7 +3,7 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 8 December 2026.
+//  Last changed on 21 December 2026.
 //
 
 import Foundation
@@ -19,7 +19,6 @@ public struct AstroTime : CustomStringConvertible, Comparable {
     public let minute: Int  // 0...59
     public let second: Double // 0.0...60.0 (allow leap second)
 
-    /// String description of this AstroTime.
     /// String description of this AstroTime.
     public var description: String {
         let time = String(format: "%02d:%02d:%02.0f", hour, minute, second)

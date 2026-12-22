@@ -49,20 +49,14 @@ struct ContentView: View {
 
                         // Left side of main section shows the body plot.
                         BeltCanvas(plot: plot, rings: rings, filter: filter, viewpoint: viewpoint)
-                        //BeltCanvas(plot: plot, rings: rings)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                         // Right side shows controls.
-                        // Right side shows controls.
-
                         VStack(spacing: 0) {
 
                             BeltFilterView(filter: $filter)
-
                             Divider()
-
                             BeltViewpointView(viewpoint: $viewpoint)
-
                             Spacer()
 
                         }
@@ -132,12 +126,10 @@ struct BeltPlot {
 
     let file: String  // Last component of the URL path
     let radius: CGFloat  // Computed radius of the display area in AU.
-    // NOTE: bodies is no longer private, so BeltCanvas can see them.
-    /*private*/ let bodies: [AstroBody]  // The AstroBodies read from the MPC file.
+    let bodies: [AstroBody]  // The AstroBodies read from the MPC file.
     private let initialTime: Date  // The initial time (when the proram starts).
 
     private(set) var epoch = ""
-
     private(set) var points = [Vector]()  // Heliocentric XYZ coordinates in AU.
 
     let plutoIndex: Int?  // Pluto's index in the Array of AstroBodies.
