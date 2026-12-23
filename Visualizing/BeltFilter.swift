@@ -3,13 +3,16 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 19 December 2026.
-//  Last changed on 19 December 2026.
+//  Last changed on 22 December 2026.
 //
 
 import SwiftUI
 import KuiperLib
 
+/// Orbital elements filter.
+///
 struct BeltFilter {
+
     var minSemimajorAxis: Double = 5
     var maxSemimajorAxis: Double = 100
 
@@ -19,6 +22,8 @@ struct BeltFilter {
     var minInclination: Double = 0
     var maxInclination: Double = degreesToRadians(180)
 
+    /// See if an AstroBody meets the current filter paraeters.
+    ///
     func includes(_ body: AstroBody) -> Bool {
 
         let a = body.semimajorAxis
@@ -32,35 +37,55 @@ struct BeltFilter {
     }
 }
 
+/// View that renders the controls that set the filter properties.
 struct BeltFilterView: View {
 
     @Binding var filter: BeltFilter
+
+    private var minInclinationBinding: Binding<Double> {
+        Binding(
+            get: {
+                filter.minInclination * 180 / .pi
+            },
+            set: { degrees in
+                filter.minInclination = degrees * .pi / 180
+            }
+        )
+    }
+
+    private var maxInclinationBinding: Binding<Double> {
+        Binding(
+            get: {
+                filter.maxInclination * 180 / .pi
+            },
+            set: { degrees in
+                filter.maxInclination = degrees * .pi / 180
+            }
+        )
+    }
 
     var body: some View {
         VStack {
 
             BeltRangeView(
                 heading: "Semimajor Axis (AU)",
-                lowerBound: 0,
-                upperBound: 150,
+                lowerBound: 0, upperBound: 150,
                 minimum: $filter.minSemimajorAxis,
                 maximum: $filter.maxSemimajorAxis
             )
 
             BeltRangeView(
                 heading: "Eccentricity",
-                lowerBound: 0,
-                upperBound: 1.01,
+                lowerBound: 0, upperBound: 1.01,
                 minimum: $filter.minEccentricity,
                 maximum: $filter.maxEccentricity
             )
 
             BeltRangeView(
-                heading: "Inclination",
-                lowerBound: 0,
-                upperBound: .pi,
-                minimum: $filter.minInclination,
-                maximum: $filter.maxInclination
+                heading: "Inclination (°)",
+                lowerBound: 0, upperBound: 180,
+                minimum: minInclinationBinding,
+                maximum: maxInclinationBinding
             )
 
             Spacer()
@@ -68,6 +93,8 @@ struct BeltFilterView: View {
     }
 }
 
+/// View that shows and handles selection of filter properties.
+///
 struct BeltRangeView: View {
 
     let heading: String
@@ -103,35 +130,4 @@ struct BeltRangeView: View {
         }
         .padding()
     }
-}
-
-
-////////// TEST CODE
-
-struct BeltFilterTestView: View {
-
-    @State private var filter = BeltFilter()
-
-    var body: some View {
-        HStack {
-            BeltFilterView(filter: $filter)
-                .frame(width: 300)
-
-            VStack(alignment: .leading) {
-                Text("Current Filter Values")
-                    .font(.headline)
-
-                Text("Semimajor axis: \(filter.minSemimajorAxis) – \(filter.maxSemimajorAxis)")
-                Text("Eccentricity: \(filter.minEccentricity) – \(filter.maxEccentricity)")
-                Text("Inclination: \(filter.minInclination) – \(filter.maxInclination)")
-            }
-            .padding()
-        }
-    }
-}
-
-
-#Preview {
-    BeltFilterTestView()
-        .frame(width: 750, height: 450)
 }

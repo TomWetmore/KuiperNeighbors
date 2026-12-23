@@ -3,23 +3,14 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 20 December 2026.
-//  Last changed on 21 December 2026.
+//  Last changed on 22 December 2026.
 //
 
 import SwiftUI
 import KuiperLib
 
-//struct BeltViewport: View {
-//    var body: some View {
-//        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-//    }
-//}
-//
-//#Preview {
-//    BeltViewport()
-//}
-
 /// An orthographic viewing transformation for heliocentric coordinates.
+///
 struct BeltViewpoint {
 
     /// Viewing azimuth in radians (rotation around Z axis).
@@ -31,6 +22,8 @@ struct BeltViewpoint {
     /// Rotation matrix from heliocentric to viewing coordinates.
     private(set) var matrix = Matrix.identity
 
+    /// Set the current orthographic viewpoint and create the rotation matrix.
+    ///
     mutating func setViewpoint(azimuth: Double, elevation: Double) {
 
         self.azimuth = azimuth
@@ -38,12 +31,18 @@ struct BeltViewpoint {
         matrix = Matrix.rotateX(angle: elevation) * Matrix.rotateZ(angle: azimuth)
     }
 
+    /// Given heliocentric coordinates in AU, return their current two-dimensional
+    /// orthographic projection in AU.
+    ///
     func project(_ position: Vector) -> (x: Double, y: Double) {
+        
         let transformed = matrix * position
         return (transformed.x, transformed.y)
     }
 }
 
+/// View for a two-slider, upper, and lower bound control.
+///
 struct BeltValueView: View {
 
     let heading: String
@@ -56,23 +55,18 @@ struct BeltValueView: View {
 
         VStack(alignment: .leading, spacing: 8) {
 
-            Text(heading)
-                .font(.headline)
-
+            Text(heading).font(.headline)
             HStack {
-
-                TextField(heading, value: $value, format: .number)
-                    .frame(width: 65)
-
+                TextField(heading, value: $value, format: .number).frame(width: 65)
                 Slider(value: $value, in: lowerBound...upperBound)
-
             }
-
         }
         .padding()
     }
 }
 
+/// View holding the azimuth and elevataion controls.
+///
 struct BeltViewpointView: View {
 
     @Binding var viewpoint: BeltViewpoint
@@ -109,15 +103,13 @@ struct BeltViewpointView: View {
         VStack {
             BeltValueView(
                 heading: "Azimuth",
-                lowerBound: 0,
-                upperBound: 360,
+                lowerBound: 0, upperBound: 360,
                 value: azimuthBinding
             )
 
             BeltValueView(
                 heading: "Elevation",
-                lowerBound: 0,
-                upperBound: 90,
+                lowerBound: 0, upperBound: 90,
                 value: elevationBinding
             )
         }

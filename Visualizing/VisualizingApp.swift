@@ -11,7 +11,7 @@ import SwiftUI
 struct VisualizingApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            KuiperBeltWindow()
         }
     }
 }

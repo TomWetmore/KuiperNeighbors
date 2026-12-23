@@ -7,7 +7,7 @@
 //
 
 /*
- - BeltPlot: Computes astronomical positions in three dimensions.
+ - BeltBodies: Array of AstroBodies and their heliocentric coordinates.
  - BeltViewpoint: Transforms those positions into two-dimensional viewing coordinates.
  - BeltCanvas: Converts viewing coordinates into screen coordinates and draws them.
  */
@@ -16,9 +16,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import KuiperLib
 
-struct ContentView: View {
+struct KuiperBeltWindow: View {
 
-    @State private var plot: BeltPlot?
+    @State private var plot: BeltBodies?
     @State private var choosing = false
     @State private var problem = ""
     @State private var rings = true
@@ -29,8 +29,10 @@ struct ContentView: View {
 
 
     var body: some View {
+
         VStack(spacing: 0) {
-            // Top bar of the window.
+
+            // Top bar of the Window.
             HStack {
                 Text("Kuiper Belt").font(.title2.bold())
                 Text("Orthographic projection").foregroundStyle(.secondary)
@@ -41,22 +43,22 @@ struct ContentView: View {
             }
             .padding()
 
-            // Middle section of the window -- the plot and controls.
+            // Middle part of the Window: the plot and controls.
             ZStack {
                 Color(red: 0.025, green: 0.055, blue: 0.105)
                 if let plot {
                     HStack(spacing: 0) {
 
-                        // Left side of main section shows the body plot.
+                        // Left side of middle part shows the body plot.
                         BeltCanvas(plot: plot, rings: rings, filter: filter, viewpoint: viewpoint)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                        // Right side shows controls.
+                        // Right side of the middle part shows the controls.
                         VStack(spacing: 0) {
 
-                            BeltFilterView(filter: $filter)
+                            BeltFilterView(filter: $filter)  // Orbital eleents filters
                             Divider()
-                            BeltViewpointView(viewpoint: $viewpoint)
+                            BeltViewpointView(viewpoint: $viewpoint)  // Viewpoint conrols.
                             Spacer()
 
                         }
@@ -108,7 +110,7 @@ struct ContentView: View {
                 let url = try result.get()
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                plot = try BeltPlot(url: url)
+                plot = try BeltBodies(url: url)
                 years = 0
             } catch {
                 problem = String(describing: error)
@@ -120,14 +122,14 @@ struct ContentView: View {
     }
 }
 
-/// Read the AstroBodies and compute their heliocentric positions.
+/// Array of AstroBodies available for display on the KuiperBeltWindow.
 ///
-struct BeltPlot {
+struct BeltBodies {
 
     let file: String  // Last component of the URL path
-    let radius: CGFloat  // Computed radius of the display area in AU.
-    let bodies: [AstroBody]  // The AstroBodies read from the MPC file.
-    private let initialTime: Date  // The initial time (when the proram starts).
+    let radius: CGFloat  // Radius of the display area in AU.
+    let bodies: [AstroBody]  // The AstroBodies.
+    private let initialTime: Date  // Initial time (when the proram started).
 
     private(set) var epoch = ""
     private(set) var points = [Vector]()  // Heliocentric XYZ coordinates in AU.
@@ -135,7 +137,7 @@ struct BeltPlot {
     let plutoIndex: Int?  // Pluto's index in the Array of AstroBodies.
 
     /// Read the AstroBodies from the MPC file. Gather a couple stats. Compute and assign
-    /// heliocentric coodinates of the bodies for the current time.
+    /// the starting heliocentric coordinates of the bodies.
     ///
     init(url: URL) throws {
 
@@ -143,12 +145,12 @@ struct BeltPlot {
         initialTime = Date()
         bodies = try getMPCBodiesFrom(path: url.path)
 
-        // To keep track of Pluto.
+        // Keep track of Pluto.
         plutoIndex = bodies.firstIndex {
             $0.name == "(134340) Pluto"
         }
 
-        // Find the furthest aphelion among the bodies. Use that distance to
+        // Find the furthest aphelion. Use that distance to
         // fit the orbits so moving the slider never changes the scale.
         let distances = bodies.map {
             $0.semimajorAxis * (1 + $0.eccentricity)
@@ -161,11 +163,10 @@ struct BeltPlot {
         try update(years: 0)
     }
 
-    /// Reassign the heliocentric coordintes to all AstroBodies for time passed in.
+    /// Update the heliocentric coordintes of the AstroBodies for time passed in.
     ///
     mutating func update(years: Double) throws {
-        
-        // Use the same starting time even when moving backwards.
+
         // Calendar handles dates before the Modified Julian Date origin in 1858.
         let date = initialTime.addingTimeInterval(years * 365.25 * 86400)
         var calendar = Calendar(identifier: .gregorian)
@@ -177,7 +178,7 @@ struct BeltPlot {
         positions.reserveCapacity(bodies.count)
 
         for var body in bodies {
-            // Compute and set the heliocentric coordinates in AU.
+            // Compute and set the heliocentric coordinates of an AstroBody.
             body.setHeliocentric(time: time)
 
             // Get the 3D heliocentric Vector position of the body.
@@ -198,26 +199,21 @@ struct BeltPlot {
 ///
 struct BeltCanvas: View {
 
-    let plot: BeltPlot // The data for the View, primarily body locations.
-    let rings: Bool  // Whether the AU circles should be drawn.
-    let filter: BeltFilter  // Current AstroBodyFilter.
+    let plot: BeltBodies // The data for the View, primarily body locations.
+    let rings: Bool  // Whether the AU circles are drawn.
+    let filter: BeltFilter  // Current OrbitalElementsFilter.
     let viewpoint: BeltViewpoint  // View port.
 
     var body: some View {
         Canvas { context, size in
 
-            // Center of the Canvas in screen coordinates.
+            // Canvas center in view coordinates.
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
 
-            // Number of screen points per AU. Use the same scale on both axes. Leave
-            // margin on the sides of the shorter dimension.
+            // Screen points per AU.
             let scale = 0.475 * min(size.width, size.height) / plot.radius
 
-            // Convert XY AU coordinates to XY Canvas coordinates.
-//            func screen(_ p: CGPoint) -> CGPoint {
-//                CGPoint(x: center.x + scale * p.x, y: center.y - scale * p.y)
-//            }
-
+            // Convert XYZ AU coordinates to XY Canvas coordinates.
             func screen(_ p: Vector) -> CGPoint {
                 let projected = viewpoint.project(p)
 
@@ -227,13 +223,12 @@ struct BeltCanvas: View {
                 )
             }
 
-            // Return the bounding rectangle of a circle with center p and radius r
-            // expressed in Canvas coordinates.
+            // Bounding rectangle of circle with center p and radius r in view coordinates.
             func circle(_ p: CGPoint, _ r: CGFloat) -> CGRect {
                 CGRect(x: p.x - r, y: p.y - r, width: 2*r, height: 2*r)
             }
 
-            // If AU rings are selected draw them around the center of the Canvas.
+            // Draw AU rings if they are selected.
             if rings {
                 for au in stride(from: 20, through: Int(plot.radius), by: 20) {
                     let r = CGFloat(au) * scale
@@ -244,34 +239,22 @@ struct BeltCanvas: View {
                 }
             }
 
-            // Create and render a path holding all the bodies.
+            // Create and render a Path that holds all the bodies.
             var dots = Path()
             for (body, point) in zip(plot.bodies, plot.points) {
-                guard filter.includes(body) else { continue }
+                guard filter.includes(body) else {
+                    continue
+                }
                 dots.addEllipse(in: circle(screen(point), 1.1))
             }
-            //for p in plot.points {
-                //dots.addEllipse(in: circle(screen(p), 1.1))
-            //}
+
             context.fill(dots, with: .color(Color(red: 0.62, green: 0.86, blue: 1)))
             context.fill(Path(ellipseIn: circle(center, 5)), with: .color(.yellow))
-
-
-            /*
-             var dots = Path()
-
-             for (body, point) in zip(plot.bodies, plot.points) {
-             guard filter.includes(body) else { continue }
-             dots.addEllipse(in: circle(screen(point), 1.1))
-             }
-
-             context.fill(dots, with: .color(.blue))
-             */
 
             // Draw Pluto in orange.
             if let index = plot.plutoIndex {
                 let p = screen(plot.points[index])
-                context.fill(Path(ellipseIn: circle(p, 4)), with: .color(.orange))
+                context.fill(Path(ellipseIn: circle(p, 2)), with: .color(.orange))
             }
         }
     }
