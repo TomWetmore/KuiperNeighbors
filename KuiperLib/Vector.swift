@@ -62,6 +62,20 @@ public struct Vector : CustomStringConvertible {
         }
     }
 
+    /// Return the dot product of this vector and another vector.
+    public func dot(_ other: Vector) -> Double {
+        x * other.x + y * other.y + z * other.z
+    }
+
+    /// Return the cross product of this vector and another vector.
+    public func cross(_ other: Vector) -> Vector {
+        Vector(
+            y * other.z - z * other.y,
+            z * other.x - x * other.z,
+            x * other.y - y * other.x
+        )
+    }
+
     /// i unit vector.
     public static let i = Vector(x: 1, y: 0, z: 0)
 
@@ -89,13 +103,14 @@ public func - (lhs: Vector, rhs: Vector) -> Vector {
 
 /// Vector dot product.
 ///
-public func dot (_ lhs: Vector, _ rhs: Vector) -> Double {
-    lhs.x*rhs.x + lhs.y*rhs.y + lhs.z*rhs.z
+public func dot(_ a: Vector, _ b: Vector) -> Double {
+    a.dot(b)
 }
 
 /// Vector cross product.
-public func cross (_ lhs: Vector, _ rhs: Vector) -> Vector {
-    Vector(x: lhs.y*rhs.z - lhs.z*rhs.y, y: lhs.z*rhs.x - lhs.x*rhs.z, z: lhs.x*rhs.y - lhs.y*rhs.x)
+///
+public func cross(_ a: Vector, _ b: Vector) -> Vector {
+    a.cross(b)
 }
 
 /// Vector scalar multiplication, vector*double and double*vector.

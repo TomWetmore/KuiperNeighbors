@@ -2,9 +2,23 @@
 
 ###### Inroduction
 
-This project is written in Swift. It:
+I wrote this software  to explore properties of Kuiper Belt objects. The original motivation was my desire to find the nearest neighor distances between the objects. I was outlining a science fiction story to take place in the belt, so understanding the true nature and distribution of the objects was important for accuracy.
 
-- Reads Data from the Minor Planet Center to get the list of objects in the Kuiper Belt, an area beyond the orbit of Neptune.
+The project grew from there. It is written in Swift and consists of Xcode targets:
+
+- KuiperLib --- The software library used by the other targets. Some contents:
+  - AstroBody --- Type for objects that orbit the sun. Properties include orbital elements, and position and velocity vectors. 
+  - getMPCBodiesFrom --- Function that reads an MPC orbit file and returns the AstroBodies it contains.
+  - KD3Tree --- Binary search trees for three dimensional space. Used for nearest neighbor operations.
+  - AstroTime
+  - Vector and Matrix --- Vector and matrix operations needed by astronomical computations.
+  - Kruskal --- Kruskal's algorithm for finding spanning trees --- used to find clusters.
+- Expanding --- A command line program that computes the nearest neighbor distances between the objects.
+- Clustering --- A command line program that finds clusters of objects.
+- Visualizing --- A fully featured SwiftUI application that displays and simulates the objects in any orthographic projection, using azimuth and elevation controls, and can filter objects based on semimajor axis, eccentricity and inclination. A slider controls time so the on.
+
+
+The programs gets their initial data from files provided by the the Minor Planet Center that hold the latest data about Kuiper Belt objects. They maintain a file named **`distant.txt`** that lists the Kuiper Belt objects.
 - Computes the heliocentric coordinates of each object at the time that the program is run.
 - Implements a 3-dimensional KDTree data type to implement a binary search trees holding each object with their heliocentric coordinates.
 - Uses the MPC Data and the KD3Tree data type to compute the average nearest neighbor distances of the Kuiper Belt objects.

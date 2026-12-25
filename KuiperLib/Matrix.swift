@@ -3,7 +3,7 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 21 December 2026.
+//  Last changed on 23 December 2026.
 //
 
 import Darwin // sin, cos.
@@ -43,6 +43,7 @@ public struct Matrix : CustomStringConvertible {
     /// Return x-axis rotation Matrix.
     ///
     public static func rotateX (angle: Double) -> Matrix {
+
         let s = sin(angle)
         let c = cos(angle)
         let top = Vector(1, 0,  0)
@@ -54,6 +55,7 @@ public struct Matrix : CustomStringConvertible {
     /// Return y-axis rotation Matrix.
     ///
     public static func rotateY (angle: Double) -> Matrix {
+
         let s = sin(angle)
         let c = cos(angle)
         let top = Vector(c,  0, s)
@@ -65,6 +67,7 @@ public struct Matrix : CustomStringConvertible {
     /// Return z-axis rotation Matrix.
     ///
     public static func rotateZ (angle: Double) -> Matrix {
+
         let s = sin(angle)
         let c = cos(angle)
         let top = Vector(c, -s, 0)
@@ -76,6 +79,7 @@ public struct Matrix : CustomStringConvertible {
     /// Return transpose Matrix.
     ///
     public func transpose () -> Matrix {
+
         let newTop = Vector(top.x, mid.x, bot.x)
         let newMid = Vector(top.y, mid.y, bot.y)
         let newBot = Vector(top.z, mid.z, bot.z)
@@ -100,12 +104,26 @@ public func * (lhs: Vector, rhs: Matrix) -> Vector {
 
 /// Multipy two Matrices, yielding a Matrix.
 ///
+//public func * (lhs: Matrix, rhs: Matrix) -> Matrix {
+//
+//    let lft = Vector(rhs[0,0], rhs[1,0], rhs[2,0])
+//    let dim = Vector(rhs[0,1], rhs[1,1], rhs[2,1])
+//    let rgt = Vector(rhs[0,2], rhs[1,2], rhs[2,2])
+//    let top = Vector(dot(lhs.top, lft), dot(lhs.top, dim), dot(lhs.top, rgt))
+//    let mid = Vector(dot(lhs.mid, lft), dot(lhs.mid, dim), dot(lhs.mid, rgt))
+//    let bot = Vector(dot(lhs.bot, lft), dot(lhs.bot, dim), dot(lhs.bot, rgt))
+//    return Matrix(top: top, mid: mid, bot: bot)
+//}
+
+
 public func * (lhs: Matrix, rhs: Matrix) -> Matrix {
+
     let lft = Vector(rhs[0,0], rhs[1,0], rhs[2,0])
     let dim = Vector(rhs[0,1], rhs[1,1], rhs[2,1])
     let rgt = Vector(rhs[0,2], rhs[1,2], rhs[2,2])
-    let top = Vector(dot(lhs.top, lft), dot(lhs.top, dim), dot(lhs.top, rgt))
-    let mid = Vector(dot(lhs.mid, lft), dot(lhs.mid, dim), dot(lhs.mid, rgt))
-    let bot = Vector(dot(lhs.bot, lft), dot(lhs.bot, dim), dot(lhs.bot, rgt))
+    let top = Vector(lhs.top.dot(lft), lhs.top.dot(dim), lhs.top.dot(rgt))
+    let mid = Vector(lhs.mid.dot(lft), lhs.mid.dot(dim), lhs.mid.dot(rgt))
+    let bot = Vector(lhs.bot.dot(lft), lhs.bot.dot(dim), lhs.bot.dot(rgt))
     return Matrix(top: top, mid: mid, bot: bot)
 }
+

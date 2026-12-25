@@ -3,7 +3,7 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 19 December 2026.
-//  Last changed on 22 December 2026.
+//  Last changed on 25 December 2026.
 //
 
 import SwiftUI
@@ -87,8 +87,6 @@ struct BeltFilterView: View {
                 minimum: minInclinationBinding,
                 maximum: maxInclinationBinding
             )
-
-            Spacer()
         }
     }
 }

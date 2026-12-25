@@ -59,6 +59,7 @@
         { "path": "<PRODUCTS>/Visualizing.app", "id": "26D7F21730D4326500F86FC3", "type": "wrapper.application", "index": false },
       ],
     },
+    { "path": "readme.md" },
   ],
   "targets": [
     {
@@ -78,7 +79,10 @@
         "EXECUTABLE_PREFIX": "lib",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SKIP_INSTALL": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
+        "SUPPORTS_MACCATALYST": "NO",
         "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
       },
     }, {
       "name": "Expanding",
@@ -209,6 +213,8 @@
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
+        "SUPPORTS_MACCATALYST": "NO",
         "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
@@ -217,6 +223,7 @@
         "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
       },
     },
   ],
