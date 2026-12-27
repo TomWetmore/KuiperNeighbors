@@ -3,7 +3,7 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 25 December 2026.
-//  Last changed on 25 December 2026.
+//  Last changed on 26 December 2026.
 //
 
 import Foundation
@@ -15,11 +15,11 @@ struct BeltBodies {
 
     let file: String  // Last component of the URL path
     let radius: CGFloat  // Radius of the display area in AU.
-    let bodies: [AstroBody]  // The AstroBodies.
+    let bodies: [AstroBody]  // The AstroBodies: reference semantics.
     private let initialTime: Date  // Initial time (when the proram started).
 
     private(set) var epoch = ""
-    private(set) var points = [Vector]()  // Heliocentric XYZ coordinates in AU.
+    private(set) var points = [Vector]()  // Heliocentric coordinates: value semantics.
 
     let plutoIndex: Int?  // Pluto's index in the Array of AstroBodies.
 
@@ -37,7 +37,7 @@ struct BeltBodies {
             $0.name == "(134340) Pluto"
         }
 
-        // Find the furthest aphelion. Use that distance to
+        // Find the furthest aphelion; use that distance to
         // fit the orbits so moving the slider never changes the scale.
         let distances = bodies.map {
             $0.semimajorAxis * (1 + $0.eccentricity)
@@ -45,6 +45,8 @@ struct BeltBodies {
         guard let farthest = distances.max(), farthest.isFinite else {
             throw CocoaError(.fileReadCorruptFile)
         }
+        // INFO -- SHOW THE FARTHEST APHELION -- REMOVE
+        print("Farthest aphelion: \(farthest)")
         //radius = max(20, ceil(farthest / 10) * 10)
         radius = 100  // TODO Temp fix for bad body.
         try update(years: 0)
@@ -64,11 +66,10 @@ struct BeltBodies {
         var positions = [Vector]()
         positions.reserveCapacity(bodies.count)
 
-        for var body in bodies {
-            // Compute and set the heliocentric coordinates of an AstroBody.
-            body.setHeliocentric(time: time)
+        for body in bodies { // Reference semantics.
 
-            // Get the 3D heliocentric Vector position of the body.
+            // Get the heliocentric coordinates of an AstroBody.
+            body.setHeliocentric(time: time)
             let p = body.position
             guard p.x.isFinite, p.y.isFinite, p.z.isFinite else {
                 throw CocoaError(.fileReadCorruptFile)

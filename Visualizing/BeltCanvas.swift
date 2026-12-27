@@ -3,13 +3,14 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 25 December 2026.
-//  Last changed on 25 December 2026.
+//  Last changed on 26 December 2026.
 //
 
 import SwiftUI
 import KuiperLib
 
-/// Canvas View for the Kuiper Belt.
+/// Canvas View for the Kuiper Belt. Displays the currently filtered bodies using an
+/// orthographic projection at specific points in time.
 ///
 struct BeltCanvas: View {
 

@@ -2,7 +2,7 @@
 //  AstroBody.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 8 December 2026.
+//  Last changed on 26 December 2026.
 //
 
 import Foundation
@@ -13,21 +13,19 @@ let hgc_year_au = heliocentricGravitationalConstant*pow(secondsPerYear, 2.0)/pow
 /// An AstroBodiy represents an object in the Solar System that orbits the sun. Not all
 /// properties are needed in every application.
 ///
-public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
+public class AstroBody: CustomStringConvertible, Positioned, Equatable, Hashable {
 
-    // Intrisic properties.
-    public private(set) var name: String             // Name of body. Must be unique.
-    public private(set) var mass = 0.0               // Mass of body in kilograms, if used.
-    public private(set) var radius = 0.0             // Radius of body in meters, if used.
+    public private(set) var name: String             // Name of body -- must be unique.
+    public private(set) var mass = 0.0               // Mass of body in kilograms.
+    public private(set) var radius = 0.0             // Radius of body in meters.
 
-    // Position and velocity Vectors.
     public private(set) var position = Vector.zero   // Heliocentric position in AU.
     public private(set) var velocity = Vector.zero   // Heliocentric velocity in AU/year.
 
     // Orbital elements.
     public private(set) var semimajorAxis = 0.0      // Semi-major axis in AU.
-    public private(set) var eccentricity = 0.0       // Orbital eccentricity; dimensionless.
-    public private(set) var inclination = 0.0        // Inclination from ecliptic in radians.
+    public private(set) var eccentricity = 0.0       // Eccentricity.
+    public private(set) var inclination = 0.0        // Inclination in radians.
     public private(set) var longAscendingNode = 0.0  // Longitude of ascending node in radians.
     public private(set) var argPeriapsis = 0.0       // Argument of periapsis in radians.
     public private(set) var longPeriapsis = 0.0      // Longitude of periapsis in radians.
@@ -44,6 +42,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
     }
 
     /// Return a description this AstroBody.
+    ///
     public var description: String {
 
         var buffer: String = ""
@@ -105,7 +104,7 @@ public struct AstroBody: CustomStringConvertible, Positioned, Equatable, Hashabl
 
     /// Set the orbital elements for this AstroBody.
     ///
-	mutating func setElements(semimajorAxis: Double, eccentricity: Double,
+	func setElements(semimajorAxis: Double, eccentricity: Double,
 							  inclination: Double, longAscendingNode: Double,
 							  argPeriapsis: Double, epoch: AstroTime,
 							  trueAnomalyAtEpoch: Double) {
@@ -165,11 +164,10 @@ func meanToTrueAnomaly (meanAnomaly: Double, eccentricity: Double) -> Double {
 /// Convert eccentric anomaly to true anomaly.
 ///
 public func eccentricToTrueAnomaly(eccentricAnomaly: Double, eccentricity: Double) -> Double {
+
     2.0*atan2(sin(eccentricAnomaly/2.0)*sqrt(1.0 + eccentricity),
                      cos(eccentricAnomaly/2.0)*sqrt(1.0 - eccentricity));
 }
-
-//// LOTS TO REARRANGE !!!!!!!!!!!!
 
 /// Gravitational parameter in AU³/year².
 public var gravitationalParameter: Double = hgc_year_au
@@ -178,14 +176,15 @@ extension AstroBody {
 
     /// Set the orbital elements from the position and velocity Vectors of an AstroBody. The
     /// Vectors must be relative to the primary (the Sun, so both Vectors would normally be
-    /// zero). Position is in AU and velocity in AU/year.
+    /// zero). Position is in AU and velocity in AU/year. Assumes the position and velocity
+    /// properties are valid.
     ///
     /// Supports bound elliptical orbits with nonzero angular momentum.
     ///
-    mutating func setElements(primaryMass: Double, g: Double,
+    func setElements(primaryMass: Double, g: Double,
                               primaryPosition: Vector, primaryVelocity: Vector) {
-        let tolerance = 1e-12
 
+        let tolerance = 1e-12
         let relativePosition = position - primaryPosition
         let relativeVelocity = velocity - primaryVelocity
         let radius = relativePosition.length
@@ -316,12 +315,12 @@ extension AstroBody {
 
 
 /// Set the heliocentric coordinates of this AstroBody at a specific AstroTime. The
-/// orbital elements must exist. Time differences are in days, and period is in years.
+/// orbital elements must be valid. Time differences are in days, and period is in years.
 /// Position and velocity are in AU and AU/year. The Sun is the origin.
 ///
 extension AstroBody {
 
-    public mutating func setHeliocentric(time: AstroTime) {
+    public func setHeliocentric(time: AstroTime) {
 
         let a = semimajorAxis
         let e = eccentricity

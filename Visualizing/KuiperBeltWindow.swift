@@ -3,14 +3,8 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 17 December 2026.
-//  Last changed on 25 December 2026.
+//  Last changed on 26 December 2026.
 //
-
-/*
- - BeltBodies: Array of AstroBodies and their heliocentric coordinates.
- - BeltViewpoint: Transforms those positions into two-dimensional viewing coordinates.
- - BeltCanvas: Converts viewing coordinates into screen coordinates and draws them.
- */
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -18,15 +12,13 @@ import KuiperLib
 
 struct KuiperBeltWindow: View {
 
-    @State private var plot: BeltBodies?
+    @State private var beltBodies: BeltBodies?
     @State private var choosing = false
     @State private var problem = ""
     @State private var rings = true
     @State private var years = 0.0
-
     @State private var filter = BeltFilter()
     @State private var viewpoint = BeltViewpoint()
-
 
     var body: some View {
 
@@ -46,11 +38,11 @@ struct KuiperBeltWindow: View {
             // Middle part of the Window: the BeltCanvas and control panel.
             ZStack {
                 Color(red: 0.025, green: 0.055, blue: 0.105)
-                if let plot {
+                if let beltBodies {
                     HStack(spacing: 0) {
 
                         // Left side of middle part shows the body plot.
-                        BeltCanvas(plot: plot, rings: rings, filter: filter, viewpoint: viewpoint)
+                        BeltCanvas(plot: beltBodies, rings: rings, filter: filter, viewpoint: viewpoint)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                         // Right side of the middle part shows the controls.
@@ -61,9 +53,7 @@ struct KuiperBeltWindow: View {
                             BeltViewpointView(viewpoint: $viewpoint)  // Viewpoint conrols.
                             Divider()
 
-                            BeltAnalysisView {
-                                // Perform nearest-neighbor analysis here.
-                            }
+                            BeltAnalysisView(bodies: beltBodies, filter: filter)
                             Spacer()
 
                         }
@@ -77,7 +67,7 @@ struct KuiperBeltWindow: View {
             }
 
             // Bottom bar of the window.
-            if let plot {
+            if let beltBodies {
                 HStack {
                     Text("−500")
                     Slider(value: $years, in: -500...500, step: 1)
@@ -92,10 +82,10 @@ struct KuiperBeltWindow: View {
                 .padding([.horizontal, .top])
 
                 HStack {
-                    Text(plot.file)
+                    Text(beltBodies.file)
                     Spacer()
-                    Text("\(plot.bodies.filter { filter.includes($0) }.count) bodies")
-                    Text(plot.epoch + " UTC")
+                    Text("\(beltBodies.bodies.filter { filter.includes($0) }.count) bodies")
+                    Text(beltBodies.epoch + " UTC")
                         .font(.system(.callout, design: .monospaced))
                 }
                 .font(.callout.monospacedDigit())
@@ -105,7 +95,7 @@ struct KuiperBeltWindow: View {
         .frame(minWidth: 620, idealWidth: 850, minHeight: 500, idealHeight: 800)
         .onChange(of: years) { _, offset in
             do {
-                try plot?.update(years: offset)
+                try beltBodies?.update(years: offset)
             } catch {
                 problem = String(describing: error)
             }
@@ -115,7 +105,7 @@ struct KuiperBeltWindow: View {
                 let url = try result.get()
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                plot = try BeltBodies(url: url)
+                beltBodies = try BeltBodies(url: url)
                 years = 0
             } catch {
                 problem = String(describing: error)

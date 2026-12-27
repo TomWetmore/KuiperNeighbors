@@ -3,7 +3,7 @@
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 19 December 2026.
-//  Last changed on 25 December 2026.
+//  Last changed on 26 December 2026.
 //
 
 import SwiftUI
@@ -37,7 +37,8 @@ struct BeltFilter {
     }
 }
 
-/// View that renders the controls that set the filter properties.
+/// View that shows the three controls that set the orbital element filter properties.
+///
 struct BeltFilterView: View {
 
     @Binding var filter: BeltFilter
@@ -110,19 +111,15 @@ struct BeltRangeView: View {
 
             HStack {
                 Text("Minimum")
-
                 TextField("Minimum", value: $minimum, format: .number)
                     .frame(width: 65)
-
                 Slider(value: $minimum, in: lowerBound...maximum)
             }
 
             HStack {
                 Text("Maximum")
-
                 TextField("Maximum", value: $maximum, format: .number)
                     .frame(width: 65)
-
                 Slider(value: $maximum, in: minimum...upperBound)
             }
         }
