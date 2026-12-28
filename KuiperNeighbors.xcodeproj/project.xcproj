@@ -34,7 +34,26 @@
     },
     { "kind": "folder", "path": "Expanding", "target-membership": [ "Expanding" ] },
     { "kind": "folder", "path": "Testing", "target-membership": [ "Testing" ] },
-    { "kind": "folder", "path": "Clustering", "target-membership": [ "Clustering" ] },
+    {
+      "kind": "folder",
+      "path": "Clustering",
+      "target-membership": [
+        "Clustering",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "KuiperLib",
+          "inclusions": [
+            "AstroGroup.swift",
+          ],
+        }, {
+          "target": "Clustering",
+          "exclusions": [
+            "AstroGroup.swift",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "Visualizing", "target-membership": [ "Visualizing" ] },
     { "kind": "group", "name": "Frameworks" },
     {

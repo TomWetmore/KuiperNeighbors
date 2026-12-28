@@ -1,60 +1,34 @@
 //
-//  Component.swift
-//  Clustering
+//  AstroGroup.swift
+//  KuiperLib
 //
 //  Created by Thomas Wetmore on 15 December 2026.
-//  Last changed on 16 December 2026.
+//  Last changed on 27 December 2026.
 //
 
 import Foundation
-import KuiperLib
 
 /// Group of AstroBodies assembled for some reason.
 ///
-struct Component {
+public struct AstroGroup {
 
     let bodies: [AstroBody]
 
+    public init(bodies: [AstroBody]) {
+        self.bodies = bodies
+    }
+
     /// Return the number of bodies in this Component.
-    var size: Int {
+    public var size: Int {
         bodies.count
     }
 }
 
-/// Return the Components found in a UnionFind object.
-///
-func getComponents(bodies: [AstroBody],
-                   groups: inout UnionFind) -> [Component] {
-
-    // Map from body indexes of the representative bodies to the arrays of bodies that have
-    // those representatives. In other words the values in the map are going to be Arrays of
-    // AstroBodies, one array for each Component.
-    var bodiesByRoot: [Int: [AstroBody]] = [:]
-
-    // Iterate the bodies via their Int indexes.
-    for index in bodies.indices {
-
-        // Get the representative index of the group the indexed body is in.
-        let root = groups.find(index)
-        // Add the indexed body to group map value it belongs to.
-        bodiesByRoot[root, default: []].append(bodies[index])
-    }
-
-    // bodiesByRoot.values are the Arrays of AstroBodies that have been gathered together.
-    // $0 is the arg to the Component initializer, which is an Array of AstroBodies.
-    return bodiesByRoot.values.map {
-        Component(bodies: $0)
-    }.sorted {
-        $0.size > $1.size
-    }
-}
-
-
-extension Component {
+extension AstroGroup {
 
     /// Compute internal distance statistics in AU.
     ///
-    func distanceStatistics() -> (
+    public func distanceStatistics() -> (
         diameter: Double,
         minDistance: Double,
         meanDistance: Double,
@@ -102,11 +76,11 @@ extension Component {
 }
 
 
-extension Component {
+extension AstroGroup {
 
     /// Shortest distance between a member and a nonmember.
     ///
-    func isolation(from allBodies: [AstroBody]) -> Double? {
+    public func isolation(from allBodies: [AstroBody]) -> Double? {
 
         let names = Set(bodies.map { $0.name })
 

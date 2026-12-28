@@ -3,7 +3,7 @@
 //  Clustering
 //
 //  Created by Thomas Wetmore on 14 December 2026.
-//  Last changed on 15 December 2026.
+//  Last changed on 27 December 2026.
 //
 
 import Foundation
@@ -26,7 +26,7 @@ bodies = bodies.filter {
 
 // Set the heliocentric coordinates of the bodies for the current time.
 bodies = bodies.map {
-    var body = $0
+    let body = $0
     body.setHeliocentric(time: time)
     return body
 }

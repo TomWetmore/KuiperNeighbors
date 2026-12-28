@@ -1,16 +1,16 @@
 //
-//  KuiperBeltWindow.swift
+//  BeltWindow.swift
 //  Visualizing
 //
 //  Created by Thomas Wetmore on 17 December 2026.
-//  Last changed on 26 December 2026.
+//  Last changed on 27 December 2026.
 //
 
 import SwiftUI
 import UniformTypeIdentifiers
 import KuiperLib
 
-struct KuiperBeltWindow: View {
+struct BeltWindow: View {
 
     @State private var beltBodies: BeltBodies?
     @State private var choosing = false
@@ -24,7 +24,7 @@ struct KuiperBeltWindow: View {
 
         VStack(spacing: 0) {
 
-            // Top bar of the Window.
+            // Top bar of window.
             HStack {
                 Text("Kuiper Belt").font(.title2.bold())
                 Text("Orthographic projection").foregroundStyle(.secondary)
@@ -35,17 +35,17 @@ struct KuiperBeltWindow: View {
             }
             .padding()
 
-            // Middle part of the Window: the BeltCanvas and control panel.
+            // Main part of Window: the BeltCanvas and control panel.
             ZStack {
                 Color(red: 0.025, green: 0.055, blue: 0.105)
                 if let beltBodies {
                     HStack(spacing: 0) {
 
-                        // Left side of middle part shows the body plot.
+                        // Left side shows the Canvas.
                         BeltCanvas(plot: beltBodies, rings: rings, filter: filter, viewpoint: viewpoint)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                        // Right side of the middle part shows the controls.
+                        // Right side shows the controls.
                         VStack(spacing: 0) {
 
                             BeltFilterView(filter: $filter)  // Orbital eleents filters
@@ -66,7 +66,7 @@ struct KuiperBeltWindow: View {
                 }
             }
 
-            // Bottom bar of the window.
+            // Bottom bar of window.
             if let beltBodies {
                 HStack {
                     Text("−500")

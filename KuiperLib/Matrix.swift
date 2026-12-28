@@ -3,20 +3,22 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 23 December 2026.
+//  Last changed on 27 December 2026.
 //
 
 import Darwin // sin, cos.
 
-/// Instances of this struct are three by three matrices of doubles.
+/// Instances of this struct are three by three matrices of doubles. Its methods and
+/// functions perform vector and matrix operations.
 ///
 public struct Matrix : CustomStringConvertible {
 
-    public private(set) var top = Vector(0, 0, 0) // Top row vector in matrix.
-    public private(set) var mid = Vector(0, 0, 0) // Middle row vector in matrix.
-    public private(set) var bot = Vector(0, 0, 0) // Bottom row vector in matrix.
+    // Represented as three row Vectors.
+    public private(set) var top = Vector(0, 0, 0)
+    public private(set) var mid = Vector(0, 0, 0)
+    public private(set) var bot = Vector(0, 0, 0)
 
-    public var description: String { "\(top)\n\(mid)\n\(bot)" } // Description of this matrix.
+    public var description: String { "\(top)\n\(mid)\n\(bot)" } // Description.
 
     /// Zero Matrix.
     public static let zero = Matrix(top: Vector.zero, mid: Vector.zero, bot: Vector.zero)
@@ -24,10 +26,11 @@ public struct Matrix : CustomStringConvertible {
     /// Identity Matrix.
     public static let identity = Matrix(top: Vector.i, mid: Vector.j, bot: Vector.k)
 
-    /// Subscript [i, j] returns the element in ith row and jth column.
-    /// An out of bounds index causes a fatal error.
+    /// Subscript [i, j] returns the element in ith row and jth column. An out of bounds index
+    /// is a fatal error.
     ///
     public subscript (row: Int, col: Int) -> Double {
+
         if row < 0 || row >= 3 || col < 0 || col >= 3 {
             fatalError("Subscript out of bounds: [\(row),\(col)]")
         }
@@ -40,7 +43,7 @@ public struct Matrix : CustomStringConvertible {
         }
     }
 
-    /// Return x-axis rotation Matrix.
+    /// Return x-axis rotation Matrix. Angle is in radians.
     ///
     public static func rotateX (angle: Double) -> Matrix {
 
@@ -52,7 +55,7 @@ public struct Matrix : CustomStringConvertible {
         return Matrix(top: top, mid: mid, bot: bot)
     }
 
-    /// Return y-axis rotation Matrix.
+    /// Return y-axis rotation Matrix. Angle is in radians.
     ///
     public static func rotateY (angle: Double) -> Matrix {
 
@@ -64,7 +67,7 @@ public struct Matrix : CustomStringConvertible {
         return Matrix(top: top, mid: mid, bot: bot)
     }
 
-    /// Return z-axis rotation Matrix.
+    /// Return z-axis rotation Matrix. Angle is in radians.
     ///
     public static func rotateZ (angle: Double) -> Matrix {
 

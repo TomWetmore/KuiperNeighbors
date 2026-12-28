@@ -3,14 +3,14 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 30 November 2026.
+//  Last changed on 27 December 2026.
 //
 
 import Foundation
 
 extension Double {
 
-    /// Format a Double to a give number of decimal digits.
+    /// Format a Double to a given number of decimal digits.
     public func format(_ digits: Int) -> String {
 
         String(format: "%.\(digits)f", self)
