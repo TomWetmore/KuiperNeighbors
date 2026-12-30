@@ -67,7 +67,7 @@ struct BeltAnalysisView: View {
             return "Too few bodies to run nearest neighbors"
         }
         // Create a balanced KD3Tree for fast nearest neighbor finding.
-        guard let tree = balancedTree(objects: filteredBodies) else {
+        guard let tree = balancedKD3Tree(objects: filteredBodies) else {
             return "Could not create the balanced tree"
         }
         // Get the nearest neighbors and distances to the selected bodies.
@@ -109,7 +109,7 @@ extension BeltAnalysisView {
         }
 
         // Create a balanced KD3Tree from those bodies for fast nearest neighbor finding.
-        guard let tree = balancedTree(objects: filteredBodies) else {
+        guard let tree = balancedKD3Tree(objects: filteredBodies) else {
             return "Could not create the balanced tree"
         }
         let treeTime = Date()
@@ -120,22 +120,18 @@ extension BeltAnalysisView {
 
 
         // Create AstroGroups for each set of nearest neighbors.
-        var groups = [AstroGroup]()
-
+        var groups: [AstroGroup] = []
         for (body, set) in zip(filteredBodies, neighborSets) {
-            
-            var astroBodies = [AstroBody]()
 
-            astroBodies.append(body)
-            set.forEach { astroBodies.append($0.object) }
-
+            let astroBodies = [body] + set.map { $0.object }
             groups.append(AstroGroup(bodies: astroBodies))
         }
+
         let groupTime = Date()
 
         // Eliminate groups with identical membership.
         var setOfSets = Set<Set<ObjectIdentifier>>()
-        var uniqueGroups = [AstroGroup]()
+        var uniqueGroups: [AstroGroup] = []
 
         for group in groups {
 

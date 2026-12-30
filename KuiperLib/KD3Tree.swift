@@ -57,8 +57,6 @@ private class KD3Node<Object: Positioned> : CustomStringConvertible {
     var name: String { object.name } // Name of this node.
     var position: Point { object.position } // Position of this node.
 
-    private(set) var visits = 0
-
     /// Description of this KD3Node.
     var description: String {
         "\(axis): \(name): \(position)"
@@ -530,7 +528,7 @@ struct KD3Queue<Object: Positioned>: CustomStringConvertible {
 /// Create a balanced KD3Tree from an Array of Objects. This is done by ordering the Array so
 /// that a balanced KD3Tree is created by adding Objects in that order.
 ///
-public func balancedTree<Object: Positioned>(objects: [Object]) -> KD3Tree<Object>? {
+public func balancedKD3Tree<Object: Positioned>(objects: [Object]) -> KD3Tree<Object>? {
 
     var ordered = [Object]() // Objects in the order needed to build a balanced KD3Tree.
     let queue = SortQueue<Object>() // Create first element based on full Array.
