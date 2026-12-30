@@ -3,7 +3,7 @@
 //  KuiperLib
 //
 //  Created by Thomas Wetmore on 15 December 2026.
-//  Last changed on 27 December 2026.
+//  Last changed on 29 December 2026.
 //
 
 import Foundation
@@ -12,7 +12,7 @@ import Foundation
 ///
 public struct AstroGroup {
 
-    let bodies: [AstroBody]
+    public let bodies: [AstroBody]
 
     public init(bodies: [AstroBody]) {
         self.bodies = bodies
@@ -24,16 +24,25 @@ public struct AstroGroup {
     }
 }
 
+public struct AstroGroupStatistics {
+    
+    public let diameter: Double
+    public let minDistance: Double
+    public let meanDistance: Double
+    public let meanNND: Double
+
+    public var description: String {
+        var string = ""
+        string += diameter.format(5)
+        return string
+    }
+}
+
 extension AstroGroup {
 
     /// Compute internal distance statistics in AU.
     ///
-    public func distanceStatistics() -> (
-        diameter: Double,
-        minDistance: Double,
-        meanDistance: Double,
-        meanNND: Double
-    )? {
+    public func distanceStatistics() -> AstroGroupStatistics? {
 
         guard size > 1 else { return nil }
 
@@ -66,12 +75,11 @@ extension AstroGroup {
             }
         }
 
-        return (
+        return AstroGroupStatistics(
             diameter: diameter,
             minDistance: minDistance,
             meanDistance: totalDistance / Double(pairs),
-            meanNND: nearest.reduce(0.0, +) / Double(size)
-        )
+            meanNND: nearest.reduce(0.0, +) / Double(size))
     }
 }
 
@@ -108,3 +116,13 @@ extension AstroGroup {
 
 
 
+extension AstroGroup {
+
+    public func hasSameMembers(as other: AstroGroup) -> Bool {
+
+        guard size == other.size else { return false }
+
+        return Set(bodies.map { ObjectIdentifier($0) }) ==
+        Set(other.bodies.map { ObjectIdentifier($0) })
+    }
+}
