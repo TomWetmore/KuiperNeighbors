@@ -17,28 +17,28 @@ public protocol KDPositioned {
 
 /// Node in a KDTree.
 ///
-private class KDNode<Object: KDPositioned> : CustomStringConvertible {
+private class KDNNode<Object: KDPositioned> : CustomStringConvertible {
 
     let object: Object // Object this node holds.
     let axis: Int // Axis that splits this node's children.
-    var left: KDNode?  // Left child.
-    var right: KDNode? // Right child.
+    var left: KDNNode?  // Left child.
+    var right: KDNNode? // Right child.
     var name: String { object.name } // Name of this node.
     var coordinates: [Double] { object.coordinates }
 
-    /// Description of this KDNode.
+    /// Description of this KDNNode.
     var description: String {
         "\(axis): \(name): \(coordinates)"
     }
 
-    /// Create a KDNode with an Object and axis.
+    /// Create a KDNNode with an Object and axis.
     init(axis: Int, object: Object) {
 
         self.axis = axis
         self.object = object
     }
 
-    /// Create and recursively insert a KDNode below this KDNode.
+    /// Create and recursively insert a KDNNode below this KDNNode.
     ///
     func insert(_ object: Object, dimensions: Int) {
 
@@ -49,19 +49,19 @@ private class KDNode<Object: KDPositioned> : CustomStringConvertible {
             if let left {
                 left.insert(object, dimensions: dimensions)
             } else {
-                left = KDNode(axis: nextAxis, object: object)
+                left = KDNNode(axis: nextAxis, object: object)
             }
         } else {
 
             if let right {
                 right.insert(object, dimensions: dimensions)
             } else {
-                right = KDNode(axis: nextAxis, object: object)
+                right = KDNNode(axis: nextAxis, object: object)
             }
         }
     }
 
-    /// Density of this KDNode; density measures the completeness of the binary
+    /// Density of this KDNNode; density measures the completeness of the binary
     /// tree below this node.
     ///
     func density(level: Int, densities: inout [Int]) {
@@ -79,18 +79,18 @@ private class KDNode<Object: KDPositioned> : CustomStringConvertible {
     }
 }
 
-/// KDTree binary search trees.
+/// KDNTree binary search trees.
 ///
-public class KDTree<Object: KDPositioned> : CustomStringConvertible {
+public class KDNTree<Object: KDPositioned> : CustomStringConvertible {
 
-    private var root: KDNode<Object>? // Root of tree.
+    private var root: KDNNode<Object>? // Root of tree.
     public private(set) var visits = 0 // Number of nodes visited by the last operation.
     private(set) var nearVisits = 0 // Number of near side visits.
     private(set) var farVisits = 0  // Number of far side visits.
     public private(set) var count = 0  // Number of nodes in this tree.
     public let dimensions: Int
 
-    /// Description of this KDTree.
+    /// Description of this KDNTree.
     public var description: String {
 
         if let root {
@@ -102,7 +102,7 @@ public class KDTree<Object: KDPositioned> : CustomStringConvertible {
         }
     }
 
-    /// Create a KDTree from an array of Objects. For balanced trees the array is
+    /// Create a KDNTree from an array of Objects. For balanced trees the array is
     /// presorted.
     ///
     public init(objects: [Object], dimensions: Int) {
@@ -117,25 +117,25 @@ public class KDTree<Object: KDPositioned> : CustomStringConvertible {
         }
     }
 
-    /// Insert a KDNode into this KDTree. Uses the KDNode insert method on the root.
+    /// Insert a KDNNode into this KDNTree. Uses the KDNNode insert method on the root.
     ///
     private func insert(_ object: Object) {
 
         if let root {
             root.insert(object, dimensions: dimensions)
         } else {
-            root = KDNode(axis: 0, object: object)
+            root = KDNNode(axis: 0, object: object)
         }
 
         count += 1
     }
 
-    /// Density of this KDTree shown as the number of KDNodes at each level distance from
+    /// Density of this KDNTree shown as the number of KDNNodes at each level distance from
     /// the root. For balanced trees the values are powers of two until the deepest level.
     ///
     public func density() -> [Int] {
 
-        var densities = [Int]()  // Number of KD3Nodes at each level.
+        var densities = [Int]()  // Number of KDNNodes at each level.
         if let root {
             root.density(level: 0, densities: &densities)
         }
@@ -146,7 +146,7 @@ public class KDTree<Object: KDPositioned> : CustomStringConvertible {
 /// Return the nearest Objects to Objects. If the Object is in the tree its nearest neighbor,
 /// not itself, is returned.
 ///
-extension KDTree {
+extension KDNTree {
 
     /// Return the nearest neighbor Objects with their distances.
     ///
@@ -173,7 +173,7 @@ extension KDTree {
 
         precondition(object.coordinates.count == dimensions)
 
-        var near: KDNode<Object>? = nil
+        var near: KDNNode<Object>? = nil
         var nearDistanceSquared = Double.infinity
 
         nearestNeighbor(object: object,
@@ -192,8 +192,8 @@ extension KDTree {
     ///
     private func nearestNeighbor(
         object: Object,
-        node: KDNode<Object>?,
-        near: inout KDNode<Object>?,
+        node: KDNNode<Object>?,
+        near: inout KDNNode<Object>?,
         nearDistanceSquared: inout Double) {
 
             guard let node else {
@@ -216,8 +216,8 @@ extension KDTree {
             let objCoord = object.coordinates[axis]
             let nodeCoord = node.coordinates[axis]
 
-            var one: KDNode<Object>? = nil
-            var two: KDNode<Object>? = nil
+            var one: KDNNode<Object>? = nil
+            var two: KDNNode<Object>? = nil
 
             if objCoord < nodeCoord {
                 one = node.left
@@ -307,7 +307,7 @@ struct KDQueue<Object: KDPositioned>: CustomStringConvertible {
 /// Create a balanced KDTree from an Array of Objects. This is done by ordering the Array so
 /// that a balanced KDTree is created by adding Objects in that order.
 ///
-public func balancedKDTree<Object: KDPositioned>(objects: [Object]) -> KDTree<Object>? {
+public func balancedKDTree<Object: KDPositioned>(objects: [Object]) -> KDNTree<Object>? {
 
     guard let first = objects.first else {
         return nil
@@ -339,7 +339,7 @@ public func balancedKDTree<Object: KDPositioned>(objects: [Object]) -> KDTree<Ob
         }
     }
     // Return a balanced KDTree by by inserting the ordered objects into a new KDTree.
-    return KDTree<Object>(objects: ordered, dimensions: dimensions)
+    return KDNTree<Object>(objects: ordered, dimensions: dimensions)
 }
 
 /// Structure for the elements used to create balanced KDTrees.
@@ -383,10 +383,10 @@ private class SortQueue<Object> {
     }
 }
 
-extension KDTree {
+extension KDNTree {
 
     //Recursive method used by the KDTree description property.
-    private func addNodeDescription (node: KDNode<Object>,  // Current node to describe.
+    private func addNodeDescription (node: KDNNode<Object>,  // Current node to describe.
                                      indent: String,  // Indent level of current node.
                                      buf: inout String) {  // Description accumluation buffer.
         if let child = node.left {

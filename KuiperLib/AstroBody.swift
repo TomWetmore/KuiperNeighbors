@@ -463,3 +463,10 @@ public func meanToEccentricAnomaly(meanAnomaly: Double, eccentricity: Double) ->
 
     preconditionFailure("Kepler's equation did not converge.")
 }
+
+extension AstroBody: KDPositioned {
+
+    public var coordinates: [Double] {
+        [position.x, position.y, position.z]
+    }
+}

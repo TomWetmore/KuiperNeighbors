@@ -1,11 +1,11 @@
 //
 //  Support.swift
 //  This file has support functions used by the main program to read AstroBodies, build
-//  balanced and unbalanced KD3Trees, find nearest neighbors in various ways, and test that
-//  the nearest neighbor functions work properly.
+//  balanced and unbalanced KD3Trees and KDTrees, find nearest neighbors in various ways,
+//  and test that the nearest neighbor functions work properly.
 //
 //  Created by Thomas Wetmore on 19 January 2025.
-//  Last changed on 10 December 2026.
+//  Last changed on 30 December 2026.
 //
 
 import Foundation
@@ -22,7 +22,7 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [Astro
 	// Compute and set the heliocentric coordinates for the bodies.
 	printLog("Computing heliocentric coordinates for \(time).")
     return bodies.map { original in
-        var body = original
+        let body = original
         body.setHeliocentric(time: time)
         return body
     }
@@ -30,25 +30,25 @@ func getAstroBodiesFromMPCFile(_ path: String, time: AstroTime) throws -> [Astro
 
 /// Create a balanced KD3Tree<AstroBody> from an Array of AstroBodies.
 ///
-func createBalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
-
-	guard let balancedTree = balancedTree(objects: bodies) else {
-		printLog("Error: balanced tree is nil.")
-		return nil
-	}
-	printLog("Balanced tree has \(balancedTree.count) elements.")
-    printLog("Density of balanced tree: \(balancedTree.density())")
-	if showBalancedTree {
-		if balancedTree.count > 0 {
-			printLog("Contents of the balanced tree:")
-			printLog("\(balancedTree.description)")
-		} else {
-			printLog("Error: balanced tree is empty.")
-			return nil
-		}
-	}
-	return balancedTree
-}
+//func createBalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
+//
+//	guard let balancedTree = balancedKD3Tree(objects: bodies) else {
+//		printLog("Error: balanced tree is nil.")
+//		return nil
+//	}
+//	printLog("Balanced tree has \(balancedTree.count) elements.")
+//    printLog("Density of balanced tree: \(balancedTree.density())")
+//	if showBalancedTree {
+//		if balancedTree.count > 0 {
+//			printLog("Contents of the balanced tree:")
+//			printLog("\(balancedTree.description)")
+//		} else {
+//			printLog("Error: balanced tree is empty.")
+//			return nil
+//		}
+//	}
+//	return balancedTree
+//}
 
 /// Create an unbalanced KD3Tree<AstroBody> from an Array of AstroBodies.
 ///
@@ -62,54 +62,14 @@ func createUnbalancedTree(_ bodies: [AstroBody]) -> KD3Tree<AstroBody>? {
 	}
     printLog("Unbalanced tree has \(unbalancedTree.count) nodes.")
     printLog("Density of unbalanced tree: \(unbalancedTree.density())")
-	if showUnbalancedTree {
-		if unbalancedTree.count > 0 {
-			printLog("Contents of the unbalanced tree:")
-			printLog("\(unbalancedTree.description)")
-		} else {
-			printLog("Error: unbalanced tree is empty.")
-			return nil
-		}
-	}
+//	if showUnbalancedTree {
+//		if unbalancedTree.count > 0 {
+//			printLog("Contents of the unbalanced tree:")
+//			printLog("\(unbalancedTree.description)")
+//		} else {
+//			printLog("Error: unbalanced tree is empty.")
+//			return nil
+//		}
+//	}
 	return unbalancedTree
 }
-
-//// nearestNeighborCheckPoints(bodies:tree:) calls nearestNeighbor(point:) on ever AstroBody to make sure it is its own
-//// closest neighbor.
-//func nearestTwoNeighborsCheckPoints(bodies: [AstroBody], tree: KD3Tree<AstroBody>) -> [AstroBody] {
-//
-//	print("===================================================")
-//	print("CHECKING TWONEARESTNEIGHBORPOINTS(OBJECTS:TREE:)")
-//	print("\(logTime()): Check nearestKNeighbors by Points to find two nearest neighbors of each AstroBody.")
-//	var pairs = [AstroBody : AstroBody]()  // Map for finding nearest neighbor pairs.
-//	var distanceSum = 0.0
-//	var comparisons = 0
-//	var allSame = true
-//	var k2nearBodies = [AstroBody]()
-//	var distances = [Double]()
-//	bodies.forEach {
-//		// Get two nearest neighbors and their distances.
-//		let (neighbors, neighborDistances) = tree.kNearestNeighbors(k: 2, point: $0.position)
-//		comparisons += tree.visits
-//		// Check that first is the body itself.
-//		if $0 != neighbors[0] {
-//			print("\(logTime()): Yikes: \($0) and \(neighbors[0]) are not the same!")
-//			allSame = false
-//		}
-//		distances.append(neighborDistances[1])
-//		distanceSum += neighborDistances[1]
-//		k2nearBodies.append(neighbors[1])
-//		pairs[$0] = neighbors[1]
-//	}
-//	if allSame {
-//		print("\(logTime()): Success: nearest neighbors are all themselves.")
-//	} else {
-//		print("\(logTime()): Failure: nearest neighbors are not all themselves.")
-//	}
-//
-//	print("\(logTime()): Number of comparisons: \(comparisons)")
-//	print("\(logTime()): Average nearest neighbor distance: \((distanceSum/Double(bodies.count)).format(9)) au")
-//	return k2nearBodies
-//}
-
-

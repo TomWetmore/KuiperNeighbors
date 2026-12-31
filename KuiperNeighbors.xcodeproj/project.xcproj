@@ -24,7 +24,7 @@
             "AstroTime.swift",
             "BruteForce.swift",
             "KD3Tree.swift",
-            "KDTree.swift",
+            "KDNTree.swift",
             "Kruskal.swift",
             "MPCBodies.swift",
             "Matrix.swift",
