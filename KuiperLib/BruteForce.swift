@@ -35,6 +35,36 @@ public func bruteForce<Object: Positioned>(
     return neighbors
 }
 
+public func bruteForceNDim<Object: KDPositioned>(objects: [Object], visits: inout Int)
+-> [(object: Object, distance: Double)] {
+
+    printLog("bruteForceNDim called on \(objects.count) objects with \(objects.first?.coordinates.count) coordinates.")
+
+    var neighbors: [(object: Object, distance: Double)] = []
+    visits = 0
+
+    for target in objects {
+
+        var nearestDistanceSquared = Double.infinity
+        var nearestBody: Object? = nil
+
+        for candidate in objects {
+            if target.name != candidate.name {
+                visits += 1
+                let distanceSquared = target.coordinates.squaredDistance(
+                    to: candidate.coordinates)
+                if distanceSquared < nearestDistanceSquared {
+                    nearestBody = candidate
+                    nearestDistanceSquared = distanceSquared
+                }
+            }
+        }
+        neighbors.append((object: nearestBody!, distance: nearestDistanceSquared.squareRoot()))
+    }
+
+    return neighbors
+}
+
 /// Find nearest neighbors and distances using the n-squared algorithm.
 ///
 //public func bruteForce<Object: Positioned>(points: [Point], visits: inout Int) -> [(body: Object)]

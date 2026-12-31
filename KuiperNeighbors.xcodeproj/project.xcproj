@@ -22,6 +22,7 @@
             "AstroGroup.swift",
             "AstroLibrary.swift",
             "AstroTime.swift",
+            "BodyTrajectory.swift",
             "BruteForce.swift",
             "KD3Tree.swift",
             "KDNTree.swift",

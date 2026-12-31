@@ -3,7 +3,7 @@
 //  AstronomyKit
 //
 //  Created by Thomas Wetmore on 25 August 2014.
-//  Last changed on 21 December 2026.
+//  Last changed on 31 December 2026.
 //
 
 import Foundation
@@ -256,7 +256,7 @@ extension AstroTime {
 }
 
 /// Add a number of days to an AstroTime.
-    ///
+///
 public func + (lhs: AstroTime, rhs: Double) -> AstroTime {
         AstroTime(julian: lhs.toJulian() + rhs)
 }

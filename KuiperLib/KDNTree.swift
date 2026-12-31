@@ -434,6 +434,7 @@ extension Array where Element == Double {
     }
 
     /// Squared Euclidean distance to another vector.
+    ///
     public func squaredDistance(to other: [Double]) -> Double {
 
         precondition(count == other.count)

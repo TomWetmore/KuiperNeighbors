@@ -19,11 +19,16 @@ let path = "/Users/ttw4/Desktop/KuiperNeighbors/DistantFiles/distant25112026.txt
 let allAstroBodies = try getAstroBodiesFromMPCFile(path, time: time)
 var astroBodies = allAstroBodies
 
-// Get a subset of all the AstroBodies by taking each 125th.
-let sampleSize = allAstroBodies.count / 125
+// Get a random subset of AstroBodies.
+let sampleSize = allAstroBodies.count / 1
 astroBodies = Array(allAstroBodies.shuffled().prefix(sampleSize))
 printLog("astroBodies has \(astroBodies.count) bodies")
-testNearestNeighbors(bodies: astroBodies)
+
+//testNearestNeighbors(bodies: astroBodies)
+
+//testNDimensionalTrees(bodies: astroBodies)
+
+testCoordinatesIncreasing(bodies: astroBodies)
 
 func testNearestNeighbors(bodies: [AstroBody]) {
 
@@ -39,6 +44,8 @@ func testNearestNeighbors(bodies: [AstroBody]) {
         printLog("failed creating balancedKD3Tree")
         return
     }
+    let kd3Density = kd3Tree.density()
+    printLog("KD3 DENSITY: \(kd3Density)")
     let kd3Neighbors = kd3Tree.nearestNeighbors(objects: bodies)
     printLog("KD3 TREE VISITS: \(kd3Tree.visits)")
     let kd3mm = meanAndMedian(numbers: kd3Neighbors.map { $0.distance })
@@ -49,34 +56,112 @@ func testNearestNeighbors(bodies: [AstroBody]) {
         printLog("failed created balancedKNTree")
         return
     }
+    let kdnDensity = kdnTree.density()
+    printLog("KDN DENSITY: \(kdnDensity)")
     let kdnNeighbors = kdnTree.nearestNeighbors(objects: bodies)
     printLog("KDN TREE VISITS: \(kdnTree.visits)")
     let kdnmm = meanAndMedian(numbers: kdnNeighbors.map { $0.distance })
     printLog("mean: \(kdnmm.average.format(4)); median: \(kdnmm.median.format(4))")
+
+    // FOUR: BRUTE FORCE DIM.
+    visits = 0
+    let bfDimNeighbors = bruteForceNDim(objects: bodies, visits: &visits)
+    printLog("BRUTE FORCE DIM VISITS: \(visits)")
+    let bfdimmm = meanAndMedian(numbers: bfDimNeighbors.map { $0.distance })
+    printLog("mean: \(bfdimmm.average.format(4)); median: \(bfdimmm.median.format(4))")
 }
 
 
 
+func testNDimensionalTrees(bodies: [AstroBody]) {
 
-//typealias Point = Vector
-//
+    let now = AstroTime.now()
+    let times: [AstroTime] = [now, now + 10, now + 20, now + 30]
+
+    //let times = (0..<5).map { now + $0 * 10 }
+
+    let trajectories = makeTrajectories(bodies: bodies, times: times)
+
+    // ONE: BRUTE FORCE.
+    var visits = 0
+
+    let bfNeighbors = bruteForceNDim(
+        objects: trajectories, visits: &visits)
+
+    printLog("BRUTE FORCE VISITS: \(visits)")
+
+    let bfmm = meanAndMedian(
+        numbers: bfNeighbors.map { $0.distance })
+
+    printLog("mean: \(bfmm.average.format(4)); median: \(bfmm.median.format(4))")
+
+    // TWO: KDN TREE.
+
+    guard let tree = balancedKDTree(objects: trajectories) else {
+        printLog("Failed creating balancedKDTree")
+        return
+    }
+
+    let kdNeighbors = tree.nearestNeighbors(objects: trajectories)
+
+    printLog("KDN TREE VISITS: \(tree.visits)")
+
+    let kdmm = meanAndMedian(
+        numbers: kdNeighbors.map { $0.distance })
+
+    printLog("mean: \(kdmm.average.format(4)); median: \(kdmm.median.format(4))")
+
+    // THREE: VERIFY RESULTS.
+
+    precondition(bfNeighbors.count == kdNeighbors.count)
+
+    for i in bfNeighbors.indices {
+        precondition(
+            abs(bfNeighbors[i].distance - kdNeighbors[i].distance) < 1.0e-10
+        )
+    }
+
+    printLog("ALL NEAREST NEIGHBOR DISTANCES AGREE")
+}
+
+func testCoordinatesIncreasing(bodies: [AstroBody]) {
+
+    printLog("TEST COORDINATES INCREASING CALLED WITH \(bodies.count) BODIES")
+
+    let now = AstroTime.now()
+    var times: [AstroTime] = []
+
+    for i in 0..<20 {
+
+        times.append(now + Double(i*100))
+        printLog("COORDINATES: \(3*times.count)")
+        let trajectories = makeTrajectories(bodies: bodies, times: times)
+
+        guard let tree = balancedKDTree(objects: trajectories) else {
+            printLog("Failed creating balancedKDTree")
+            return
+        }
+
+        let kdNeighbors = tree.nearestNeighbors(objects: trajectories)
+
+        printLog("KDN TREE VISITS: \(tree.visits)")
+
+        let kdmm = meanAndMedian(numbers: kdNeighbors.map { $0.distance })
+
+        printLog("mean: \(kdmm.average.format(4)); median: \(kdmm.median.format(4))")
+    }
+
+}
+
 
 ////testKruskal()
 //
 //try testMain() // According to ChatGPT, I don't have to call a main function like this.
 //
 //func testMain() throws {
-//
-//
-//
 //    //testTwo(bodies: allAstroBodies)
 //    testTwoNew(bodies: allAstroBodies)
 //    exit(0)
-//
-//	// Filter the AstroBodies by randomly removing a fraction.
-//	if useRandomFilter {
-//        randomFilter(&astroBodies)
-//    }
 //
 //	// Show Pluto's current coordinates as a check on the setHeliocentric function.
 //	if showPlutoXYZ {
