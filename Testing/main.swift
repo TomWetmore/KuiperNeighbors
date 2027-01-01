@@ -2,7 +2,7 @@
 //  main.swift
 //
 //  Created by Thomas Wetmore on 21 August 2014.
-//  Last changed on 30 December 2026.
+//  Last changed on 31 December 2026.
 //
 
 import Foundation
@@ -130,6 +130,8 @@ func testCoordinatesIncreasing(bodies: [AstroBody]) {
 
     let now = AstroTime.now()
     var times: [AstroTime] = []
+    var originalNeighbors: [String] = []
+    var previousNeighbors: [String] = []
 
     for i in 0..<20 {
 
@@ -143,16 +145,26 @@ func testCoordinatesIncreasing(bodies: [AstroBody]) {
         }
 
         let kdNeighbors = tree.nearestNeighbors(objects: trajectories)
+        let currentNeighbors = kdNeighbors.map { $0.object.name }
 
+        if i == 0 {
+            originalNeighbors = currentNeighbors
+        }
+
+        let unchanged = zip(originalNeighbors, currentNeighbors)
+            .filter { $0.0 == $0.1 }
+            .count
+
+        let percentage = 100.0 * Double(unchanged) / Double(bodies.count)
+
+        printLog("ORIGINAL NEIGHBORS RETAINED: \(percentage.format(2))%")
         printLog("KDN TREE VISITS: \(tree.visits)")
 
         let kdmm = meanAndMedian(numbers: kdNeighbors.map { $0.distance })
-
         printLog("mean: \(kdmm.average.format(4)); median: \(kdmm.median.format(4))")
     }
 
 }
-
 
 ////testKruskal()
 //

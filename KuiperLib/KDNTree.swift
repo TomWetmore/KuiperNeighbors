@@ -1,9 +1,9 @@
 //
-//  KDTree.swift
+//  KDNTree.swift
 //  KuiperLib
 //
 //  Created by Thomas Wetmore on 30 December 2026.
-//  Last changed on 30 December 2026.
+//  Last changed on 31 December 2026.
 //
 
 import Foundation
@@ -244,6 +244,112 @@ extension KDNTree {
         }
 }
 
+/// Return the k nearest Objects to Objects.
+/// If an Object is in the tree, it is excluded from
+/// its own list of nearest neighbors.
+///
+extension KDNTree {
+
+    /// Return the k nearest neighbors of each Object with their distances.
+    ///
+    public func nearestNeighbors(objects: [Object], k: Int)
+    -> [[(object: Object, distance: Double)]] {
+
+        precondition(k > 0)
+
+        visits = 0
+        return objects.map {
+            searchNearestNeighbors(to: $0, k: k)
+        }
+    }
+
+    /// Return the k nearest neighbors of an Object with their distances.
+    ///
+    public func nearestNeighbors(object: Object, k: Int)
+    -> [(object: Object, distance: Double)] {
+
+        precondition(k > 0)
+
+        visits = 0
+        return searchNearestNeighbors(to: object, k: k)
+    }
+
+    /// Return the k nearest neighbors of an Object with their distances. Accumulate visits.
+    ///
+    private func searchNearestNeighbors(to object: Object, k: Int)
+    -> [(object: Object, distance: Double)] {
+
+        precondition(object.coordinates.count == dimensions)
+
+        var queue = KDQueue<Object>(size: k)
+
+        nearestNeighbors(object: object, node: root, queue: &queue)
+
+        return queue.elements.map {
+            (object: $0.object,
+             distance: $0.distance.squareRoot())
+        }
+    }
+
+    /// Recursive helper used to find the k nearest neighbors of an Object.
+    ///
+    private func nearestNeighbors(object: Object, node: KDNNode<Object>?,
+                                  queue: inout KDQueue<Object>) {
+
+        guard let node else {
+            return
+        }
+
+        visits += 1
+
+        let axis = node.axis
+
+        let distanceSquared =
+        object.coordinates.squaredDistance(
+            to: node.coordinates
+        )
+
+        if node.object.name != object.name &&
+            distanceSquared < queue.threshold {
+
+            queue.insert(
+                object: node.object,
+                distance: distanceSquared
+            )
+        }
+
+        let objCoord = object.coordinates[axis]
+        let nodeCoord = node.coordinates[axis]
+
+        var one: KDNNode<Object>? = nil
+        var two: KDNNode<Object>? = nil
+
+        if objCoord < nodeCoord {
+            one = node.left
+            two = node.right
+        } else {
+            one = node.right
+            two = node.left
+        }
+
+        nearestNeighbors(
+            object: object,
+            node: one,
+            queue: &queue
+        )
+
+        let delta = objCoord - nodeCoord
+
+        if let two, delta * delta < queue.threshold {
+
+            nearestNeighbors(
+                object: object,
+                node: two,
+                queue: &queue
+            )
+        }
+    }
+}
 
 /// Ordered queue of Objects and distances.
 ///
@@ -259,6 +365,11 @@ struct KDQueue<Object: KDPositioned>: CustomStringConvertible {
     var elements: [Neighbor] = []
     private let maxSize: Int // Max size of queue.
     var full: Bool { elements.count >= maxSize } // True if queue is full.
+                                                 /// Maximum squared distance at which another candidate
+                                                 /// could qualify as a neighbor.
+    var threshold: Double {
+        full ? maxDistance : .infinity
+    }
 
     /// Create a KD3Queue with a max size.
     ///
